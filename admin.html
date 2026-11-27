@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>E-line · Orders admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{--plum:#3d0f22;--wine:#8c1d40;--blush:#f7d9dc;--cream:#fff7f2;--petal:#f3b7c0;--muted:#7a5a64;--ink:#2a0a17;--line:rgba(61,15,34,.1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Outfit,system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.5}
+h1,h2,.serif{font-family:Fraunces,Georgia,serif;font-weight:400;letter-spacing:-.02em;color:var(--plum)}
+em{color:var(--wine)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+header{background:var(--plum);color:var(--cream)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;height:64px}
+header .logo{font-family:Fraunces,serif;font-style:italic;font-size:1.6rem;color:var(--cream);text-decoration:none}
+header .logo span{font-family:Outfit;font-style:normal;font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;margin-left:8px;color:var(--petal)}
+header button,header a.lnk{background:transparent;border:1px solid rgba(255,255,255,.3);color:var(--cream);border-radius:999px;padding:8px 16px;font:400 .85rem Outfit,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn{background:var(--plum);color:var(--cream);border:0;border-radius:999px;padding:12px 22px;font:500 .92rem Outfit,system-ui,sans-serif;cursor:pointer}
+.btn:hover{background:var(--wine)}
+.btn:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:400 .92rem Outfit,system-ui,sans-serif;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink);min-width:0}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--wine)}
+
+#login{min-height:calc(100vh - 64px);display:grid;place-items:center;padding:20px}
+.lbox{background:#fff;border:1px solid var(--line);border-radius:28px;padding:44px;max-width:400px;width:100%;text-align:center}
+.lbox h1{font-size:2.2rem;margin-bottom:6px}
+.lbox p{color:var(--muted);margin-bottom:24px;font-size:.92rem}
+.lbox input{width:100%;text-align:center;font-size:1.3rem;letter-spacing:.4em;border-radius:999px;padding:14px;margin-bottom:12px}
+.lbox .btn{width:100%}
+.err{color:var(--wine);font-size:.88rem;min-height:1.3em;margin-top:10px}
+
+main{padding:34px 0 80px}
+.top{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+.top h1{font-size:2.4rem}
+.top p{color:var(--muted);font-size:.9rem}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px 22px}
+.kpi small{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.kpi b{display:block;font-family:Fraunces,serif;font-weight:400;font-size:2.3rem;color:var(--plum);line-height:1.15}
+.kpi span{font-size:.82rem;color:var(--muted)}
+.up{color:#2f7d4f!important}.down{color:var(--wine)!important}
+.panel{background:#fff;border:1px solid var(--line);border-radius:24px;padding:26px;margin-bottom:22px}
+.panel h2{font-size:1.5rem;margin-bottom:4px}
+.panel .sub{color:var(--muted);font-size:.86rem;margin-bottom:20px}
+.chart{display:flex;align-items:flex-end;gap:10px;height:220px;padding-top:24px;border-bottom:1px solid var(--line)}
+.bar{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.bar i{display:block;width:100%;max-width:46px;background:var(--petal);border-radius:10px 10px 4px 4px;transition:height .6s cubic-bezier(.2,.7,.2,1);min-height:3px}
+.bar.cur i{background:var(--wine)}
+.bar b{position:absolute;font-size:.82rem;font-weight:600;color:var(--plum)}
+.labels{display:flex;gap:10px;margin-top:8px}
+.labels span{flex:1;min-width:0;text-align:center;font-size:.74rem;color:var(--muted);white-space:nowrap;overflow:hidden}
+.statusmix{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.chip{border-radius:999px;padding:5px 12px;font-size:.8rem;background:var(--cream);border:1px solid var(--line)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.filters input{flex:1;min-width:200px}
+.orders{display:grid;gap:12px}
+.ord{border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;grid-template-columns:1.2fr 1.6fr 1.4fr;gap:20px;align-items:start}
+.ord .no{font-family:Fraunces,serif;font-size:1.35rem;color:var(--plum)}
+.ord .meta{font-size:.84rem;color:var(--muted)}
+.ord .det{font-size:.88rem}
+.ord .det div{margin-bottom:3px}
+.ord .det b{font-weight:500;color:var(--muted);margin-right:4px}
+.ord pre.items{white-space:pre-wrap;font:400 .8rem/1.45 Outfit,system-ui,sans-serif;background:var(--cream);border-radius:12px;padding:10px 12px;margin-top:8px;color:var(--ink);max-height:220px;overflow:auto}
+.ord .act{display:grid;gap:8px}
+.ord .row{display:flex;gap:8px}
+.ord .row select{flex:1}
+.ord textarea{resize:vertical;min-height:40px}
+.wa{font-size:.82rem;color:#128c4a;text-decoration:none}
+.badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.74rem;font-weight:500;margin-top:6px}
+.s-Received{background:#fdeccf;color:#8a5a00}.s-Payment-confirmed{background:#dbeaff;color:#1f4f99}.s-Being-made{background:#efe2ff;color:#5b2d99}
+.s-Ready{background:#d9f3e4;color:#1f6b41}.s-Out-for-delivery{background:#d4f0f0;color:#11686b}.s-Delivered{background:#e8e8e8;color:#444}.s-Cancelled{background:#fde0e3;color:#9b1c33}
+.saved{font-size:.8rem;color:#2f7d4f;min-height:1.1em}
+.empty{text-align:center;color:var(--muted);padding:40px}
+.setup{background:var(--blush);border-radius:20px;padding:22px;color:var(--plum)}
+.revs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.rv{border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.rv img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--blush);display:block}
+.rv .in{padding:16px;display:grid;gap:8px;flex:1}
+.rv .st{color:#c9a25b;letter-spacing:2px}
+.rv .meta{font-size:.82rem;color:var(--muted)}
+h2 .chip{font:500 .74rem Outfit,system-ui,sans-serif;vertical-align:middle;background:#fdeccf;color:#8a5a00;border:0}
+.rv q{font-family:Fraunces,serif;color:var(--plum)}
+.rv .acts{display:flex;gap:8px;margin-top:auto}
+.rv .acts button{flex:1;padding:9px 12px}
+.btn.alt{background:#fff;color:var(--plum);border:1.5px solid var(--line)}
+.btn.alt:hover{background:var(--cream)}
+@media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}.ord{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="index.html">E-line<span>Orders</span></a>
+  <div style="display:flex;gap:8px"><button id="refresh" hidden>Refresh</button><button id="logout" hidden>Log out</button></div>
+</div></header>
+
+<section id="login">
+  <form class="lbox" id="loginForm">
+    <h1>Welcome <em>back</em></h1>
+    <p>Enter your admin PIN to see your orders.</p>
+    <input id="pin" type="password" inputmode="numeric" placeholder="••••" autocomplete="current-password" required>
+    <button class="btn" type="submit">Open dashboard</button>
+    <div class="err" id="lerr"></div>
+  </form>
+</section>
+
+<main id="app" hidden><div class="wrap">
+  <div class="top">
+    <div><h1>Your <em>orders</em></h1><p id="asof"></p></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><small>This month</small><b id="kMonth">0</b><span id="kMonthCmp"></span></div>
+    <div class="kpi"><small>Last month</small><b id="kLast">0</b><span id="kLastName"></span></div>
+    <div class="kpi"><small>Open orders</small><b id="kOpen">0</b><span>not delivered yet</span></div>
+    <div class="kpi"><small>Est. value this month</small><b id="kValue">Rs 0</b><span>from website estimates</span></div>
+  </div>
+  <div class="panel">
+    <h2>Orders per month</h2>
+    <p class="sub">Last 12 months · cancelled orders not counted</p>
+    <div class="chart" id="chart"></div>
+    <div class="labels" id="labels"></div>
+    <div class="statusmix" id="mix"></div>
+  </div>
+  <div class="panel">
+    <h2>All orders</h2>
+    <p class="sub">Change a status and press Save. The customer sees it straight away on the tracking page.</p>
+    <div class="filters">
+      <input id="q" placeholder="Search by order no, name, phone or area">
+      <select id="fs"><option value="">All statuses</option><option value="open">Open (not delivered)</option></select>
+      <select id="fm"><option value="">All months</option></select>
+    </div>
+    <div class="orders" id="list"></div>
+  </div>
+  <div class="panel" id="revPanel">
+    <h2>Reviews <span class="chip" id="revPending" hidden></span></h2>
+    <p class="sub">Customers leave reviews on the Reviews page. They only appear on the website after you press Approve.</p>
+    <div class="filters"><select id="rf"><option value="Pending">Waiting for approval</option><option value="Approved">Approved (on the website)</option><option value="Hidden">Hidden</option><option value="">All reviews</option></select></div>
+    <div class="revs" id="rlist"></div>
+  </div>
+</div></main>
+
+<script>
+const CFG=window.ELINE_CONFIG||{};
+let PIN="", ORDERS=[], STATUSES=["Received","Payment confirmed","Being made","Ready","Out for delivery","Delivered","Cancelled"];
+const $=id=>document.getElementById(id);
+const rs=n=>"Rs "+Number(n||0).toLocaleString("en-PK");
+const mkey=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")};
+const mname=k=>{const [y,m]=k.split("-");return new Date(+y,+m-1,1).toLocaleString("en-GB",{month:"short",year:"2-digit"})};
+const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+
+async function api(body){
+  if(!CFG.API_URL) throw new Error("no_api");
+  const r=await fetch(CFG.API_URL,{method:"POST",body:JSON.stringify(body)});
+  const j=await r.json();
+  if(!j.ok) throw new Error(j.error||"failed");
+  return j;
+}
+
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const p=$("pin").value.trim(), err=$("lerr");
+  err.textContent="Checking…";
+  try{await api({action:"admin_check",pin:p});PIN=p;try{sessionStorage.setItem("eline_pin",p)}catch(_){}
+    err.textContent="";start();}
+  catch(x){err.textContent=x.message==="no_api"?"The order system isn't connected yet. Add your Apps Script URL to config.js (see SETUP.md).":x.message==="Wrong PIN"?"That PIN isn't right.":"Couldn't connect. Check your internet and try again."}
+});
+$("logout").onclick=()=>{PIN="";try{sessionStorage.removeItem("eline_pin")}catch(_){};location.reload()};
+$("refresh").onclick=load;
+
+async function start(){
+  $("login").hidden=true;$("app").hidden=false;$("logout").hidden=false;$("refresh").hidden=false;
+  await load();
+}
+async function load(){
+  $("asof").textContent="Loading…";
+  try{const j=await api({action:"admin_list",pin:PIN});ORDERS=j.orders.reverse();if(j.statuses)STATUSES=j.statuses;
+    $("asof").textContent="Updated "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+    fillFilters();stats();list();}
+  catch(x){$("asof").textContent="Couldn't load orders: "+x.message}
+  loadReviews();
+}
+
+let REVIEWS=[];
+async function loadReviews(){
+  try{const j=await api({action:"admin_reviews",pin:PIN});REVIEWS=j.reviews||[];revList()}
+  catch(x){$("rlist").innerHTML="";$("rlist").appendChild(node("div","empty",x.message.includes("setup")?"Run setup() again in Apps Script to add the Reviews tab (see SETUP.md).":"Couldn't load reviews: "+x.message))}
+}
+function revList(){
+  const f=$("rf").value,box=$("rlist");box.innerHTML="";
+  const pend=REVIEWS.filter(r=>r.status==="Pending").length;
+  $("revPending").hidden=!pend;$("revPending").textContent=pend+" waiting";
+  const rows=REVIEWS.filter(r=>!f||r.status===f);
+  if(!rows.length){box.appendChild(node("div","empty",f==="Pending"?"No reviews waiting. New ones will show up here.":"No reviews here yet."));return}
+  rows.forEach(r=>{
+    const c=node("div","rv");
+    if(r.photo){const img=node("img");img.src=r.photo;img.alt="Customer photo";img.loading="lazy";c.appendChild(img)}
+    const i=node("div","in");
+    const n=Math.max(1,Math.min(5,r.rating||5));
+    i.appendChild(node("div","st","★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n)));
+    i.appendChild(node("q",null,r.text));
+    i.appendChild(node("div","meta",[r.name,r.occasion,r.orderNo,new Date(r.created).toLocaleDateString("en-GB",{day:"numeric",month:"short"})].filter(Boolean).join(" · ")));
+    const bd=node("span","badge "+(r.status==="Approved"?"s-Ready":r.status==="Hidden"?"s-Cancelled":"s-Received"),r.status);bd.style.justifySelf="start";i.appendChild(bd);
+    const acts=node("div","acts");
+    const set=async(st,btn)=>{btn.disabled=true;
+      try{await api({action:"admin_review_update",pin:PIN,id:r.id,status:st});r.status=st;revList()}
+      catch(x){btn.disabled=false;alertBox(i,"Couldn't save: "+x.message)}};
+    if(r.status!=="Approved"){const b=node("button","btn","Approve");b.onclick=()=>set("Approved",b);acts.appendChild(b)}
+    if(r.status!=="Hidden"){const b=node("button","btn alt","Hide");b.onclick=()=>set("Hidden",b);acts.appendChild(b)}
+    i.appendChild(acts);c.appendChild(i);box.appendChild(c);
+  });
+}
+function alertBox(parent,msg){const d=node("div","saved",msg);d.style.color="var(--wine)";parent.appendChild(d)}
+$("rf").addEventListener("input",revList);
+
+function fillFilters(){
+  const fs=$("fs");if(fs.options.length<=2)STATUSES.forEach(s=>fs.appendChild(new Option(s,s)));
+  const fm=$("fm"),cur=fm.value;fm.length=1;
+  [...new Set(ORDERS.map(o=>mkey(o.created)))].sort().reverse().forEach(k=>fm.appendChild(new Option(mname(k),k)));
+  fm.value=cur;
+}
+
+function stats(){
+  const live=ORDERS.filter(o=>o.status!=="Cancelled");
+  const counts={},value={};
+  live.forEach(o=>{const k=mkey(o.created);counts[k]=(counts[k]||0)+1;value[k]=(value[k]||0)+o.estimate});
+  const now=new Date(),months=[];
+  for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push(mkey(d))}
+  const cur=months[11],prev=months[10];
+  $("kMonth").textContent=counts[cur]||0;
+  const diff=(counts[cur]||0)-(counts[prev]||0);
+  const cmp=$("kMonthCmp");cmp.textContent=diff===0?"same as last month":(diff>0?"▲ "+diff:"▼ "+(-diff))+" vs last month";cmp.className=diff>0?"up":diff<0?"down":"";
+  $("kLast").textContent=counts[prev]||0;$("kLastName").textContent=mname(prev);
+  $("kOpen").textContent=ORDERS.filter(o=>o.status!=="Delivered"&&o.status!=="Cancelled").length;
+  $("kValue").textContent=rs(value[cur]||0);
+  const max=Math.max(1,...months.map(k=>counts[k]||0));
+  const ch=$("chart"),lb=$("labels");ch.innerHTML="";lb.innerHTML="";
+  months.forEach(k=>{
+    const n=counts[k]||0,b=node("div","bar"+(k===cur?" cur":"")),i=node("i"),t=node("b",null,n);
+    i.style.height="0%";t.style.bottom="calc("+(n/max*100)+"% + 4px)";
+    b.title=mname(k)+": "+n+" orders · "+rs(value[k]||0);
+    b.append(t,i);ch.appendChild(b);lb.appendChild(node("span",null,mname(k)));
+    requestAnimationFrame(()=>requestAnimationFrame(()=>i.style.height=(n/max*100)+"%"));
+  });
+  const mix=$("mix");mix.innerHTML="";
+  STATUSES.forEach(s=>{const n=ORDERS.filter(o=>o.status===s).length;if(n)mix.appendChild(node("span","chip",s+": "+n))});
+}
+
+function waLink(phone,text){let d=String(phone).replace(/\D/g,"");if(d.startsWith("0"))d="92"+d.slice(1);return "https://wa.me/"+d+"?text="+encodeURIComponent(text)}
+
+function list(){
+  const q=$("q").value.trim().toLowerCase(),fs=$("fs").value,fm=$("fm").value,box=$("list");
+  box.innerHTML="";
+  const rows=ORDERS.filter(o=>{
+    if(fs==="open"&&(o.status==="Delivered"||o.status==="Cancelled"))return false;
+    if(fs&&fs!=="open"&&o.status!==fs)return false;
+    if(fm&&mkey(o.created)!==fm)return false;
+    if(q&&![o.orderNo,o.name,o.phone,o.area].join(" ").toLowerCase().includes(q))return false;
+    return true;
+  });
+  if(!rows.length){box.appendChild(node("div","empty",ORDERS.length?"No orders match these filters.":"No orders yet. They'll appear here when customers order from the website."));return}
+  rows.forEach(o=>{
+    const card=node("div","ord");
+    const a=node("div");
+    a.appendChild(node("div","no",o.orderNo));
+    a.appendChild(node("div","meta",new Date(o.created).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})));
+    const bd=node("span","badge s-"+String(o.status).replace(/\s+/g,"-"),o.status);a.appendChild(bd);
+    const b=node("div","det");
+    [["Name",o.name],["Phone",o.phone],["Area",o.area],["Needed by",o.neededBy],["Payment",o.payment],["Note",o.customerNote],["Estimate",rs(o.estimate)]]
+      .forEach(([k,v])=>{if(!v)return;const d=node("div");d.appendChild(node("b",null,k));d.appendChild(document.createTextNode(v));b.appendChild(d)});
+    const c=node("div","act");
+    const row=node("div","row"),sel=node("select");
+    STATUSES.forEach(s=>sel.appendChild(new Option(s,s)));sel.value=o.status;
+    const save=node("button","btn","Save");save.style.padding="10px 18px";
+    row.append(sel,save);
+    const note=node("textarea");note.placeholder="Note for the customer (optional), e.g. Ready for pickup after 5pm";note.value=o.note||"";note.maxLength=200;
+    const ok=node("div","saved");
+    const wa=node("a","wa","💬 Message "+(o.name||"customer")+" on WhatsApp");wa.target="_blank";wa.rel="noopener";
+    const refreshWa=()=>{wa.href=waLink(o.phone,`Hi ${o.name}! 🌸 Update on your E-line order ${o.orderNo}: ${sel.value}.${note.value?" "+note.value:""}\nTrack it any time on our website.`)};
+    refreshWa();sel.onchange=refreshWa;note.oninput=refreshWa;
+    save.onclick=async()=>{
+      save.disabled=true;ok.textContent="Saving…";ok.style.color="";
+      try{await api({action:"admin_update",pin:PIN,orderNo:o.orderNo,status:sel.value,note:note.value});
+        o.status=sel.value;o.note=note.value;bd.textContent=o.status;bd.className="badge s-"+o.status.replace(/\s+/g,"-");
+        ok.textContent="Saved ✓ Customer can see the new status.";stats();}
+      catch(x){ok.textContent="Couldn't save: "+x.message;ok.style.color="var(--wine)"}
+      save.disabled=false;
+    };
+    if(o.items){const pre=node("pre","items",o.items);b.appendChild(pre)}
+    c.append(row,note,ok,wa);
+    card.append(a,b,c);box.appendChild(card);
+  });
+}
+["q","fs","fm"].forEach(id=>$(id).addEventListener("input",list));
+
+// auto-login for this browser tab
+try{const p=sessionStorage.getItem("eline_pin");if(p){PIN=p;start()}}catch(_){}
+if(!CFG.API_URL){$("lerr").textContent="The order system isn't connected yet. Add your Apps Script URL to config.js (see SETUP.md)."}
+</script>
+</body>
+</html>
