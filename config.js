@@ -10,7 +10,7 @@ window.ELINE_CONFIG = {
   // Real customer reviews. Put photos in the "images" folder, then add one line per review.
   // Only use real reviews from customers who are happy for you to share them.
   // Example:
-  // { name: "Ayesha", occasion: "Birthday bouquet", text: "What the customer said", photo: "images/review-1.jpg" },
+  // { name: "Hira", occasion: "Birthday bouquet", text: "What the customer said", photo: "images/review-1.jpg" },
   // Payment options shown at checkout. Add your real account details so customers see them
   // after placing an order. Leave the list empty to just show the method names.
   // Example:
