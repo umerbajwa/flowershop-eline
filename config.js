@@ -2,7 +2,7 @@
 window.ELINE_CONFIG = {
   // Paste your Google Apps Script "Web app" URL between the quotes (see SETUP.md).
   // While this is empty the site still works, but orders won't get a number or be saved.
-  API_URL: "",
+  API_URL: "https://script.google.com/macros/s/AKfycbzRnfV8jcYRXST0QdcwOn2XDm95uak5b2yHKrqpJdQpgCrFNmo05KZ-tsbNdlRMFTKH/exec",
 
   // WhatsApp number in international format, digits only.
   WHATSAPP: "923187097991",
