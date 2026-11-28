@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>E-line · Orders admin</title>
+<title>E-line · Staff</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -27,6 +27,7 @@ header button,header a.lnk{background:transparent;border:1px solid rgba(255,255,
 input,select,textarea{font:400 .92rem Outfit,system-ui,sans-serif;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink);min-width:0}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--wine)}
 
+[hidden]{display:none!important}
 #login{min-height:calc(100vh - 64px);display:grid;place-items:center;padding:20px}
 .lbox{background:#fff;border:1px solid var(--line);border-radius:28px;padding:44px;max-width:400px;width:100%;text-align:center}
 .lbox h1{font-size:2.2rem;margin-bottom:6px}
@@ -112,81 +113,162 @@ h2 .chip{font:500 .74rem Outfit,system-ui,sans-serif;vertical-align:middle;backg
 .rv .acts button{flex:1;padding:9px 12px}
 .btn.alt{background:#fff;color:var(--plum);border:1.5px solid var(--line)}
 .btn.alt:hover{background:var(--cream)}
+.tabs{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-top:8px;padding-bottom:8px}
+.tabs .wrap::-webkit-scrollbar{display:none}
+.tabs button{flex:none;background:transparent;border:0;border-radius:999px;padding:9px 16px;font:500 .9rem Outfit,system-ui,sans-serif;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tabs button:hover{color:var(--plum);background:var(--cream)}
+.tabs button.on{background:var(--plum);color:var(--cream)}
+.tab{display:none}.tab.on{display:block}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:22px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px 22px;text-align:left;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:4px}
+.tile:hover{border-color:var(--wine)}
+.tile b{font-family:Fraunces,serif;font-weight:400;font-size:1.25rem;color:var(--plum)}
+.tile span{font-size:.85rem;color:var(--muted)}
+.tile em{font-style:normal;font-size:.78rem;font-weight:600;color:var(--wine)}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(61,15,34,.06)}
+.savebar .wrap{display:flex;justify-content:flex-end;align-items:center;gap:14px;padding-top:12px;padding-bottom:12px}
+.savebar .msg{font-size:.86rem;color:var(--muted)}
+main{padding:0 0 110px}
+.tab.on{padding-top:26px}
+@media(max-width:600px){.tiles{grid-template-columns:1fr 1fr;gap:10px}.tile{padding:14px 16px}.tile b{font-size:1.05rem}.tile span{font-size:.78rem}}
+.tgroup{border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:16px}
+.tgroup h3{margin:0 0 10px!important;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tgroup h3 .chk{font:400 .85rem Outfit,system-ui,sans-serif;color:var(--ink);display:flex;gap:6px;align-items:center}
+.tfields{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.tfields label,.scard label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--muted);min-width:0}
+.tfields label.wide,.scard label.wide{grid-column:1/-1}
+.tfields textarea,.scard textarea{resize:vertical;min-height:64px;width:100%}
+.tfields input,.scard input,.scard select{width:100%}
+.tgroup.off .tfields{opacity:.45}
+.scard{border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:16px;display:grid;grid-template-columns:200px 1fr;gap:18px}
+.scard .sf{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+.scard .ph{aspect-ratio:1;border-radius:12px;background:var(--cream);display:grid;place-items:center;overflow:hidden;color:var(--muted);font-size:.82rem;text-align:center;padding:8px}
+.scard .ph img{width:100%;height:100%;object-fit:cover}
+.scard .pcol{display:flex;flex-direction:column;gap:8px}
+.scard .row{display:flex;gap:8px;flex-wrap:wrap}
+.scard .btn{padding:9px 14px;font-size:.84rem}
+.scard .chk{flex-direction:row!important;align-items:center;gap:8px;color:var(--ink)!important}
+.scard .chk input{width:auto}
+@media(max-width:700px){.scard{grid-template-columns:1fr}.scard .sf{grid-template-columns:1fr}.savebar .wrap{justify-content:space-between}}
 @media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}.ord{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <a class="logo" href="index.html">E-line<span>Orders</span></a>
+  <a class="logo" href="index.html" target="_blank" rel="noopener">E-line<span>Staff</span></a>
   <div style="display:flex;gap:8px"><button id="refresh" hidden>Refresh</button><button id="logout" hidden>Log out</button></div>
 </div></header>
 
 <section id="login">
   <form class="lbox" id="loginForm">
     <h1>Welcome <em>back</em></h1>
-    <p>Enter your admin PIN to see your orders.</p>
+    <p>Enter your staff PIN to manage your shop and website.</p>
     <input id="pin" type="password" inputmode="numeric" placeholder="••••" autocomplete="current-password" required>
     <button class="btn" type="submit">Open dashboard</button>
     <div class="err" id="lerr"></div>
   </form>
 </section>
 
-<main id="app" hidden><div class="wrap">
-  <div class="top">
-    <div><h1>Your <em>orders</em></h1><p id="asof"></p></div>
-  </div>
-  <div class="kpis">
-    <div class="kpi"><small>This month</small><b id="kMonth">0</b><span id="kMonthCmp"></span></div>
-    <div class="kpi"><small>Last month</small><b id="kLast">0</b><span id="kLastName"></span></div>
-    <div class="kpi"><small>Open orders</small><b id="kOpen">0</b><span>not delivered yet</span></div>
-    <div class="kpi"><small>Est. value this month</small><b id="kValue">Rs 0</b><span>from website estimates</span></div>
-  </div>
-  <div class="panel">
-    <h2>Orders per month</h2>
-    <p class="sub">Last 12 months · cancelled orders not counted</p>
-    <div class="chart" id="chart"></div>
-    <div class="labels" id="labels"></div>
-    <div class="statusmix" id="mix"></div>
-  </div>
-  <div class="panel">
-    <h2>All orders</h2>
-    <p class="sub">Change a status and press Save. The customer sees it straight away on the tracking page.</p>
-    <div class="filters">
-      <input id="q" placeholder="Search by order no, name, phone or area">
-      <select id="fs"><option value="">All statuses</option><option value="open">Open (not delivered)</option></select>
-      <select id="fm"><option value="">All months</option></select>
+<main id="app" hidden>
+<nav class="tabs" id="tabs" aria-label="Staff menu"><div class="wrap" id="tabBar"></div></nav>
+<div class="wrap">
+
+  <div class="tab" id="t-home">
+    <div class="top"><div><h1>Dashboard</h1><p id="asof"></p></div></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="kpis">
+      <div class="kpi"><small>This month</small><b id="kMonth">0</b><span id="kMonthCmp"></span></div>
+      <div class="kpi"><small>Last month</small><b id="kLast">0</b><span id="kLastName"></span></div>
+      <div class="kpi"><small>Open orders</small><b id="kOpen">0</b><span>not delivered yet</span></div>
+      <div class="kpi"><small>Est. value this month</small><b id="kValue">Rs 0</b><span>from website estimates</span></div>
     </div>
-    <div class="orders" id="list"></div>
+    <div class="panel">
+      <h2>Orders per month</h2>
+      <p class="sub">Last 12 months · cancelled orders not counted</p>
+      <div class="chart" id="chart"></div>
+      <div class="labels" id="labels"></div>
+      <div class="statusmix" id="mix"></div>
+    </div>
   </div>
-  <div class="panel shop" id="shopPanel">
-    <h2>Shop: bouquets, photos &amp; prices</h2>
-    <p class="sub">Rename bouquets, add new ones, upload your own photos and set your prices. The website updates for customers as soon as you save.</p>
-    <h3>Bouquets</h3>
-    <p class="sub">Photos save as soon as you upload them. For names, descriptions and prices, type them in and press <b>Save changes</b> at the bottom. Leave a price empty to let the website work it out from the flower and extras prices.</p>
-    <div class="grid" id="pgrid"></div>
-    <h3>Flower &amp; extras prices (Rs)</h3>
-    <p class="sub">Used for bouquets customers design themselves in the studio.</p>
-    <div class="prices" id="pprices"></div>
-    <h3>Contact &amp; payment details</h3>
-    <p class="sub">Where customers send their orders, and the accounts shown at checkout for the advance payment.</p>
-    <div class="prices" id="pcontact"></div>
-    <div id="ppay"></div>
-    <button class="btn alt" id="addPay" type="button">+ Add a payment account</button>
-    <p style="margin-top:18px"><button class="btn" id="psave">Save changes</button> <span class="msg" id="pmsg"></span></p>
+
+  <div class="tab" id="t-orders">
+    <div class="panel">
+      <h2>Orders</h2>
+      <p class="sub">Change a status and press Save. The customer sees it straight away on the tracking page.</p>
+      <div class="filters">
+        <input id="q" placeholder="Search by order no, name, phone or area">
+        <select id="fs"><option value="">All statuses</option><option value="open">Open (not delivered)</option></select>
+        <select id="fm"><option value="">All months</option></select>
+      </div>
+      <div class="orders" id="list"></div>
+    </div>
   </div>
-  <div class="panel shop" id="pinPanel">
-    <h2>Staff PIN</h2>
-    <p class="sub">The PIN used to open this page. Choose 4 to 8 digits and keep it private.</p>
-    <div class="prices"><label>New PIN<input id="np1" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label><label>Type it again<input id="np2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label></div>
-    <button class="btn" id="pinSave" type="button">Change PIN</button> <span class="msg" id="pinMsg"></span>
+
+  <div class="tab" id="t-bouquets">
+    <div class="panel shop">
+      <h2>Bouquets &amp; photos</h2>
+      <p class="sub">The first card is the big photo at the top of the homepage. Below it are your bouquets: change photos, names, descriptions and prices, add new ones or delete them. Photos save straight away; for everything else press <b>Save changes</b>.</p>
+      <div class="grid" id="pgrid"></div>
+    </div>
   </div>
-  <div class="panel" id="revPanel">
-    <h2>Reviews <span class="chip" id="revPending" hidden></span></h2>
-    <p class="sub">Customers leave reviews on the Reviews page. They only appear on the website after you press Approve.</p>
-    <div class="filters"><select id="rf"><option value="Pending">Waiting for approval</option><option value="Approved">Approved (on the website)</option><option value="Hidden">Hidden</option><option value="">All reviews</option></select></div>
-    <div class="revs" id="rlist"></div>
+
+  <div class="tab" id="t-text">
+    <div class="panel shop">
+      <h2>Website text</h2>
+      <p class="sub">Every heading, sentence and button on the homepage. Change any of them, or untick <b>Show</b> to hide a whole part of the page. Empty a box to go back to the original wording.</p>
+      <div id="ptexts"></div>
+    </div>
   </div>
-</div></main>
+
+  <div class="tab" id="t-sections">
+    <div class="panel shop">
+      <h2>Extra sections</h2>
+      <p class="sub">Add your own parts to the homepage, e.g. an announcement, a sale, opening hours or a story about the shop. Each one can have a title, text, a photo and a button.</p>
+      <div id="psecs"></div>
+      <button class="btn alt" id="addSec" type="button">+ Add a section</button>
+    </div>
+  </div>
+
+  <div class="tab" id="t-prices">
+    <div class="panel shop">
+      <h2>Custom order prices (Rs)</h2>
+      <p class="sub">Used to work out the price when customers design their own bouquet.</p>
+      <div class="prices" id="pprices"></div>
+    </div>
+  </div>
+
+  <div class="tab" id="t-contact">
+    <div class="panel shop">
+      <h2>Contact &amp; payment</h2>
+      <p class="sub">Where customers send their orders, and the accounts shown at checkout for the advance payment.</p>
+      <div class="prices" id="pcontact"></div>
+      <div id="ppay"></div>
+      <button class="btn alt" id="addPay" type="button">+ Add a payment account</button>
+    </div>
+  </div>
+
+  <div class="tab" id="t-reviews">
+    <div class="panel" id="revPanel">
+      <h2>Reviews <span class="chip" id="revPending" hidden></span></h2>
+      <p class="sub">Customers leave reviews on the Reviews page. They only appear on the website after you press Approve.</p>
+      <div class="filters"><select id="rf"><option value="Pending">Waiting for approval</option><option value="Approved">Approved (on the website)</option><option value="Hidden">Hidden</option><option value="">All reviews</option></select></div>
+      <div class="revs" id="rlist"></div>
+    </div>
+  </div>
+
+  <div class="tab" id="t-pin">
+    <div class="panel shop" id="pinPanel">
+      <h2>Staff PIN</h2>
+      <p class="sub">The PIN used to open this page. Choose 4 to 8 digits and keep it private.</p>
+      <div class="prices"><label>New PIN<input id="np1" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label><label>Type it again<input id="np2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label></div>
+      <button class="btn" id="pinSave" type="button">Change PIN</button> <span class="msg" id="pinMsg"></span>
+    </div>
+  </div>
+
+</div>
+<div class="savebar" id="savebar" hidden><div class="wrap"><span class="msg" id="pmsg">Changes go live on the website when you press Save.</span><button class="btn" id="psave">Save changes</button></div></div>
+</main>
 
 <script>
 const CFG=window.ELINE_CONFIG||{};
@@ -216,8 +298,32 @@ $("loginForm").addEventListener("submit",async e=>{
 $("logout").onclick=()=>{PIN="";try{sessionStorage.removeItem("eline_pin")}catch(_){};location.reload()};
 $("refresh").onclick=load;
 
+const TABS=[["home","Dashboard","",""],["orders","Orders","See new orders and update their status","tOrders"],["bouquets","Bouquets & photos","Photos, names, prices, add or delete bouquets",""],["text","Website text","Change any heading, sentence or button, hide parts",""],["sections","Extra sections","Add your own parts to the homepage","tSecs"],["prices","Custom order prices","Prices for bouquets customers design",""],["contact","Contact & payment","WhatsApp, Instagram and payment accounts",""],["reviews","Reviews","Approve or hide customer reviews","tRevs"],["pin","PIN","Change the staff PIN",""]];
+const EDIT_TABS=["bouquets","text","sections","prices","contact"];
+let DIRTY=false;
+function buildTabs(){
+  const bar=$("tabBar"),tl=$("tiles");bar.innerHTML="";tl.innerHTML="";
+  TABS.forEach(([id,name,desc,badge])=>{
+    const b=node("button",null,name);b.type="button";b.dataset.go=id;b.onclick=()=>go(id);bar.appendChild(b);
+    if(id==="home")return;
+    const t=node("button","tile");t.type="button";t.onclick=()=>go(id);t.append(node("b",null,name),node("span",null,desc));
+    if(badge){const e=node("em");e.id=badge;t.appendChild(e)}tl.appendChild(t);
+  });
+}
+function go(id){
+  if(!TABS.some(t=>t[0]===id))id="home";
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.id==="t-"+id));
+  document.querySelectorAll("#tabBar button").forEach(b=>{b.classList.toggle("on",b.dataset.go===id);if(b.dataset.go===id)b.scrollIntoView({block:"nearest",inline:"center"})});
+  $("savebar").hidden=!EDIT_TABS.includes(id);
+  if(location.hash.slice(1)!==id)history.replaceState(null,"","#"+id);
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",()=>go(location.hash.slice(1)));
+document.addEventListener("input",e=>{if(e.target.closest&&e.target.closest("#t-bouquets,#t-text,#t-sections,#t-prices,#t-contact")){DIRTY=true;const m=$("pmsg");m.style.color="var(--wine)";m.textContent="You have changes that aren't saved yet."}});
+window.addEventListener("beforeunload",e=>{if(DIRTY){e.preventDefault();e.returnValue=""}});
 async function start(){
   $("login").hidden=true;$("app").hidden=false;$("logout").hidden=false;$("refresh").hidden=false;
+  buildTabs();go(location.hash.slice(1)||"home");
   await load();
 }
 async function load(){
@@ -237,7 +343,7 @@ async function loadReviews(){
 function revList(){
   const f=$("rf").value,box=$("rlist");box.innerHTML="";
   const pend=REVIEWS.filter(r=>r.status==="Pending").length;
-  $("revPending").hidden=!pend;$("revPending").textContent=pend+" waiting";
+  $("revPending").hidden=!pend;$("revPending").textContent=pend+" waiting";const tr=$("tRevs");if(tr)tr.textContent=pend?pend+" waiting":"";
   const rows=REVIEWS.filter(r=>!f||r.status===f);
   if(!rows.length){box.appendChild(node("div","empty",f==="Pending"?"No reviews waiting. New ones will show up here.":"No reviews here yet."));return}
   rows.forEach(r=>{
@@ -286,13 +392,19 @@ function readForm(){
   });
   const shop={whatsapp:($("pwa")||{}).value||"",instagram:(($("pig")||{}).value||"").trim().replace(/^@/,""),payment:[]};
   document.querySelectorAll("#ppay .payrow").forEach(r=>{const m=r.querySelector("[data-f=method]").value.trim(),d=r.querySelector("[data-f=details]").value.trim();if(m||d)shop.payment.push({method:m,details:d})});
-  if(document.querySelector("#pgrid .pcard[data-key]")){SITE.prices=prices;SITE.sigPrices=sigPrices;SITE.bouquets=bouquets;SITE.extra=extra;SITE.shop=shop}
-  return {prices,sigPrices,bouquets,extra,shop};
+  const texts={};
+  document.querySelectorAll("#ptexts [data-tk]").forEach(i=>{const v=i.value.trim();if(v&&v!==i.dataset.def)texts[i.dataset.tk]=v});
+  document.querySelectorAll("#ptexts [data-hide]").forEach(i=>{if(!i.checked)texts["hide:"+i.dataset.hide]="1"});
+  const sections=[];
+  document.querySelectorAll("#psecs .scard").forEach(c=>{const v=f=>{const e=c.querySelector("[data-f="+f+"]");return e.type==="checkbox"?e.checked:e.value.trim()};
+    sections.push({id:c.dataset.id,title:v("title"),text:v("text"),btn:v("btn"),link:v("link"),after:v("after"),hidden:!v("show")})});
+  if(document.querySelector("#pgrid .pcard[data-key]")){SITE.prices=prices;SITE.sigPrices=sigPrices;SITE.bouquets=bouquets;SITE.extra=extra;SITE.shop=shop;SITE.texts=texts;SITE.sections=sections}
+  return {prices,sigPrices,bouquets,extra,shop,texts,sections};
 }
 function field(c,label,f,val,ph,type){const l=node("label",null,label);const i=node("input");i.dataset.f=f;i.type=type||"text";if(type==="number"){i.min="0";i.inputMode="numeric"}else i.maxLength=f==="name"?40:90;if(val!=null&&val!=="")i.value=val;if(ph)i.placeholder=ph;l.appendChild(i);c.appendChild(l);return i}
 function photoCard(slot,title,b){
   const c=node("div","pcard"),ph=node("div","ph"),id=(SITE.photos||{})[slot];
-  if(id){const i=node("img");i.src=driveImg(id);i.alt=title;ph.appendChild(i)}else ph.textContent=b&&b.extra?"Add a photo. New bouquets show on the website once they have a photo and a price.":"No photo yet (the website shows a drawing)";
+  if(id){const i=node("img");i.src=driveImg(id);i.alt=title;ph.appendChild(i)}else ph.textContent=b&&b.extra?"Add a photo. New bouquets show on the website once they have a photo and a price.":"No photo yet";
   c.appendChild(ph);
   if(!b)c.appendChild(node("b",null,title));
   const msg=node("div","msg"),row=node("div","row");
@@ -332,7 +444,62 @@ function renderShop(){
   pc.append(wl,il);
   const pays=(sh.payment&&sh.payment.length)?sh.payment:[{method:"Raast",details:""},{method:"Easypaisa",details:""},{method:"JazzCash",details:""},{method:"Bank transfer",details:""}];
   $("ppay").innerHTML="";pays.forEach(addPayRow);
+  renderTexts();renderSecs();
 }
+const TEXTS=[["Top of page", [["announce", "Announcement bar (very top)", "Handmade ribbon bouquets · Delivery all over Sialkot"], ["hero_eyebrow", "Small line above title", "Ribbon bouquets · Sialkot"], ["hero_title", "Big title", "Handmade ribbon bouquets that last forever"], ["hero_text", "Intro text", "Satin ribbon roses, folded by hand and made to order. Pick a bouquet below or tell us what you have in mind, and we'll deliver it anywhere in Sialkot."], ["hero_btn1", "First button", "Shop bouquets"], ["hero_btn2", "WhatsApp button", "Order on WhatsApp"]]], ["Four promises under the top", [["trust1_t", "1 – title", "Handmade"], ["trust1_p", "1 – text", "Every petal is folded by hand in our Sialkot studio."], ["trust2_t", "2 – title", "Sialkot only"], ["trust2_p", "2 – text", "We deliver within Sialkot."], ["trust3_t", "3 – title", "Advance payment"], ["trust3_p", "3 – text", "Your order is confirmed once the advance is paid."], ["trust4_t", "4 – title", "Lasts forever"], ["trust4_p", "4 – text", "No water, no wilting, no fallen petals."]]], ["Bouquets section", [["shop_eyebrow", "Small line", "Our bouquets"], ["shop_title", "Title", "Bouquets"], ["shop_text", "Text", "All bouquets are made to order. Prices may change slightly with colours and extras; we confirm the final price on WhatsApp before you pay."]]], ["Custom order section", [["studio_eyebrow", "Small line", "Custom order"], ["studio_title", "Title", "Want something different?"], ["studio_text", "Text", "Choose the shape, size, rose colours and wrapping, and we'll make it for you. The picture is a rough guide; we'll send you a real photo before delivery."]]], ["How to order", [["how_eyebrow", "Small line", "How ordering works"], ["how_title", "Title", "How to order"], ["how_text", "Text", "We make every bouquet to order, so message us a few days before the date you need it."], ["step1_t", "Step 1 – title", "Design & check out"], ["step1_p", "Step 1 – text", "Pick a signature bouquet or design your own, add it to your bag and check out. You get an order number straight away."], ["step2_t", "Step 2 – title", "Confirm & pay"], ["step2_p", "Step 2 – text", "We'll confirm the details and final price. Your order goes into production once the advance payment is received."], ["step3_t", "Step 3 – title", "Receive in Sialkot"], ["step3_p", "Step 3 – text", "We hand-finish your bouquet and deliver it in Sialkot, ready to make someone's day."]]], ["Track order", [["track_eyebrow", "Small line", "Already ordered?"], ["track_title", "Title", "Track your order"], ["track_text", "Text", "Enter your order number and the last 4 digits of the phone number you ordered with."]]], ["Workshops & Eid boxes", [["ws_eyebrow", "Workshop – small line", "Learn the craft"], ["ws_title", "Workshop – title", "Ribbon bouquet workshops"], ["ws_text", "Workshop – text", "Learn to fold satin roses and wrap your own bouquet with us. A creative afternoon for friends, sisters or a group outing."], ["ws_btn", "Workshop – button", "Ask about the next workshop"], ["eid_eyebrow", "Eid – small line", "Eid collection"], ["eid_title", "Eid – title", "Eid bouquets"], ["eid_text", "Eid – text", "Bouquets made for Eid gifting. Book early because Eid slots fill up quickly."], ["eid_btn", "Eid – button", "Pre-book for Eid"]]], ["Reviews", [["rev_eyebrow", "Small line", "Reviews"], ["rev_title", "Title", "What customers say"], ["rev_text", "Text", "Real reviews and photos from E-line customers across Sialkot. Every review comes from a real order."]]], ["Questions (FAQ)", [["faq_eyebrow", "Small line", "Good to know"], ["faq_title", "Title", "Questions"], ["q1", "Question 1", "Do you deliver outside Sialkot?"], ["a1", "Answer 1", "Not at the moment. We only take orders for delivery within Sialkot."], ["q2", "Question 2", "How do I pay?"], ["a2", "Answer 2", "We work on advance payment only. Once we've confirmed your design and price on WhatsApp or Instagram, we'll share the payment details. Your bouquet goes into production after payment is received."], ["q3", "Question 3", "Are the prices final?"], ["a3", "Answer 3", "They're a close guide. We'll confirm the final quote and availability before you pay."], ["q4", "Question 4", "How early should I order?"], ["a4", "Answer 4", "Every bouquet is handmade to order, so please message us as early as you can, especially for Eid, Valentine's Day and other busy dates."], ["q5", "Question 5", "Can I send a picture of a bouquet I like?"], ["a5", "Answer 5", "Yes! Send us a photo or a colour idea and we'll make it for you."], ["q6", "Question 6", "How do I look after a ribbon bouquet?"], ["a6", "Answer 6", "Keep it out of direct sunlight and away from water, and dust it gently now and then. That's all it needs."]]], ["Contact & bottom", [["contact_eyebrow", "Contact – small line", "Talk to us"], ["contact_title", "Contact – title", "Contact us"], ["final_eyebrow", "Bottom – small line", "E-line Flowershop"], ["final_title", "Bottom – title", "Ready to order?"], ["final_btn", "Bottom – button", "See bouquets"]]]];
+const SEC_OF={"Top of page":[["announce","Show announcement bar"]],"Four promises under the top":[["trust","Show"]],"Bouquets section":[["shop","Show"]],"Custom order section":[["studio","Show"]],"How to order":[["how","Show"]],"Track order":[["track","Show"]],"Workshops & Eid boxes":[["workshop","Show workshop box"],["eid","Show Eid box"]],"Reviews":[["reviews","Show"]],"Questions (FAQ)":[["faq","Show"]],"Contact & bottom":[["contact","Show contact"],["final","Show bottom part"]]};
+function renderTexts(){
+  const box=$("ptexts"),t=SITE.texts||{};box.innerHTML="";
+  TEXTS.forEach(([g,items])=>{
+    const gr=node("div","tgroup"),h=node("h3",null,g),secs=SEC_OF[g]||[];
+    const chks=node("span");chks.style.cssText="display:flex;gap:14px;flex-wrap:wrap";
+    secs.forEach(([sec,lab])=>{const l=node("label","chk"),cb=node("input");cb.type="checkbox";cb.dataset.hide=sec;cb.checked=t["hide:"+sec]!=="1";
+      const upd=()=>gr.classList.toggle("off",secs.every(([x])=>!gr.querySelector('[data-hide="'+x+'"]').checked));cb.onchange=upd;l.append(cb,document.createTextNode(lab));chks.appendChild(l);setTimeout(upd)});
+    h.appendChild(chks);gr.appendChild(h);
+    const f=node("div","tfields");
+    items.forEach(([k,lab,def])=>{const long=def.length>60,l=node("label",long?"wide":null,lab),i=node(long?"textarea":"input");
+      i.dataset.tk=k;i.dataset.def=def;i.value=t[k]||def;i.placeholder=def;i.maxLength=1000;l.appendChild(i);f.appendChild(l)});
+    gr.appendChild(f);box.appendChild(gr);
+  });
+}
+const PLACES=[["top","Near the top (under the four promises)"],["shop","After the bouquets"],["studio","After the custom order part"],["how","After how to order"],["reviews","After reviews"],["faq","After the questions"]];
+function renderSecs(){
+  const box=$("psecs");box.innerHTML="";
+  const list=SITE.sections||[];
+  if(!list.length)box.appendChild(node("p","sub","No extra sections yet. Press the button below to add one."));
+  list.forEach(x=>box.appendChild(secCard(x)));
+  const n=$("tSecs");if(n)n.textContent=list.length?list.length+" on the website":"";
+}
+function secCard(x){
+  const c=node("div","scard");c.dataset.id=x.id;
+  const pc=node("div","pcol"),ph=node("div","ph"),pid=(SITE.photos||{})["sec:"+x.id];
+  if(pid){const i=node("img");i.src=driveImg(pid);i.alt="";ph.appendChild(i)}else ph.textContent="Photo (optional)";
+  const msg=node("div","msg"),row=node("div","row"),inp=node("input");inp.type="file";inp.accept="image/*";inp.hidden=true;
+  const up=node("button","btn",pid?"Change photo":"Add photo");up.type="button";up.onclick=()=>inp.click();
+  const setP=async(body,btn)=>{btn.disabled=true;msg.style.color="";msg.textContent="Saving photo…";
+    try{const j=await api(Object.assign({action:"admin_site_photo",pin:PIN,slot:"sec:"+x.id},body));readForm();SITE.photos=(j.site||{}).photos||{};renderShop();$("pmsg").style.color="var(--wine)";$("pmsg").textContent="Photo saved. Press Save changes to keep the section."}
+    catch(e){btn.disabled=false;msg.style.color="var(--wine)";msg.textContent="Couldn't save photo: "+e.message}};
+  inp.onchange=async()=>{const f=inp.files[0];if(!f)return;try{setP({photo:await shrink(f)},up)}catch(e){msg.textContent=e.message}};
+  row.append(up,inp);
+  if(pid){const rm=node("button","btn alt","Remove photo");rm.type="button";rm.onclick=()=>setP({remove:true},rm);row.appendChild(rm)}
+  pc.append(ph,row,msg);
+  const f=node("div","sf");
+  const fld=(lab,k,val,ph,wide,area)=>{const l=node("label",wide?"wide":null,lab),i=node(area?"textarea":"input");i.dataset.f=k;i.value=val||"";if(ph)i.placeholder=ph;l.appendChild(i);f.appendChild(l);return i};
+  fld("Title","title",x.title,"e.g. Valentine's orders now open",true).maxLength=80;
+  fld("Text","text",x.text,"Write anything you like",true,true).maxLength=2000;
+  fld("Button text (optional)","btn",x.btn,"e.g. Order on WhatsApp").maxLength=40;
+  fld("Button link (optional)","link",x.link,"e.g. https://wa.me/923187097991").maxLength=300;
+  const pl=node("label",null,"Where on the page"),sel=node("select");sel.dataset.f="after";PLACES.forEach(([v,t])=>sel.appendChild(new Option(t,v)));sel.value=x.after||"shop";pl.appendChild(sel);f.appendChild(pl);
+  const sl=node("label","chk"),cb=node("input");cb.type="checkbox";cb.dataset.f="show";cb.checked=!x.hidden;sl.append(cb,document.createTextNode(" Show on website"));f.appendChild(sl);
+  const acts=node("div","row");acts.style.gridColumn="1/-1";
+  const mv=(d)=>{readForm();const a=SITE.sections,i=a.findIndex(s=>s.id===x.id),j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];renderSecs();DIRTY=true;$("pmsg").textContent="Press Save changes to keep the new order."};
+  const b1=node("button","btn alt","Move up");b1.type="button";b1.onclick=()=>mv(-1);
+  const b2=node("button","btn alt","Move down");b2.type="button";b2.onclick=()=>mv(1);
+  const del=node("button","btn alt","Delete section");del.type="button";del.onclick=()=>{if(!confirm("Delete this section? Press Save changes afterwards."))return;readForm();SITE.sections=SITE.sections.filter(s=>s.id!==x.id);renderSecs();DIRTY=true;$("pmsg").style.color="var(--wine)";$("pmsg").textContent="Press Save changes to finish deleting."};
+  acts.append(b1,b2,del);f.appendChild(acts);
+  c.append(pc,f);return c;
+}
+$("addSec").onclick=()=>{readForm();SITE.sections=(SITE.sections||[]).concat([{id:"s"+Date.now().toString(36),title:"",text:"",btn:"",link:"",after:"shop",hidden:false}]);renderSecs();const cs=document.querySelectorAll("#psecs .scard"),last=cs[cs.length-1];last.scrollIntoView({behavior:"smooth",block:"center"});last.querySelector("[data-f=title]").focus();DIRTY=true;$("pmsg").textContent="Fill in the section, then press Save changes."};
 function addPayRow(p){
   const r=node("div","payrow");
   const ml=node("label",null,"Payment method"),mi=node("input");mi.dataset.f="method";mi.maxLength=30;mi.placeholder="e.g. Easypaisa";mi.value=p.method||"";ml.appendChild(mi);
@@ -353,13 +520,15 @@ async function loadShop(){try{const j=await api({action:"site"});SITE=j.site||{}
 $("psave").onclick=async()=>{
   const b=$("psave"),m=$("pmsg"),f=readForm();
   const bad=f.extra.find(x=>!x.name||!(f.sigPrices[x.key]>0));
-  if(bad){m.style.color="var(--wine)";m.textContent="Each new bouquet needs a name and a price.";return}
+  if(bad){m.style.color="var(--wine)";m.textContent="Each new bouquet needs a name and a price.";go("bouquets");return}
   const wd=f.shop.whatsapp.replace(/\D/g,"");
-  if(wd.length<10){m.style.color="var(--wine)";m.textContent="Please check the WhatsApp number.";return}
+  if(wd.length<10){m.style.color="var(--wine)";m.textContent="Please check the WhatsApp number.";go("contact");return}
   if(f.shop.payment.some(p=>!p.method)){m.style.color="var(--wine)";m.textContent="Each payment account needs a method name.";return}
-  if(Object.values(f.bouquets).some(x=>!x.name)){m.style.color="var(--wine)";m.textContent="Every bouquet needs a name.";return}
+  if(Object.values(f.bouquets).some(x=>!x.name)){m.style.color="var(--wine)";m.textContent="Every bouquet needs a name.";go("bouquets");return}
+  if(f.sections.some(x=>!x.title&&!x.text)){m.style.color="var(--wine)";m.textContent="Each extra section needs a title or some text (or delete it).";go("sections");return}
+  if(f.sections.some(x=>x.link&&!/^(https?:\/\/|#)/i.test(x.link))){m.style.color="var(--wine)";m.textContent="Button links must start with https://";go("sections");return}
   b.disabled=true;m.style.color="";m.textContent="Saving…";
-  try{const j=await api({action:"admin_site_save",pin:PIN,...f});SITE=j.site||{};renderShop();m.textContent="Saved ✓ The website now shows these changes."}
+  try{const j=await api({action:"admin_site_save",pin:PIN,...f});SITE=j.site||{};renderShop();DIRTY=false;m.style.color="#2f7d4f";m.textContent="Saved ✓ The website now shows these changes."}
   catch(x){m.style.color="var(--wine)";m.textContent="Couldn't save: "+x.message}
   b.disabled=false};
 
@@ -381,7 +550,8 @@ function stats(){
   const diff=(counts[cur]||0)-(counts[prev]||0);
   const cmp=$("kMonthCmp");cmp.textContent=diff===0?"same as last month":(diff>0?"▲ "+diff:"▼ "+(-diff))+" vs last month";cmp.className=diff>0?"up":diff<0?"down":"";
   $("kLast").textContent=counts[prev]||0;$("kLastName").textContent=mname(prev);
-  $("kOpen").textContent=ORDERS.filter(o=>o.status!=="Delivered"&&o.status!=="Cancelled").length;
+  const openN=ORDERS.filter(o=>o.status!=="Delivered"&&o.status!=="Cancelled").length;$("kOpen").textContent=openN;
+  const to=$("tOrders");if(to)to.textContent=openN?openN+" open":"";
   $("kValue").textContent=rs(value[cur]||0);
   const max=Math.max(1,...months.map(k=>counts[k]||0));
   const ch=$("chart"),lb=$("labels");ch.innerHTML="";lb.innerHTML="";
