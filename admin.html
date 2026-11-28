@@ -144,7 +144,7 @@ main{padding:0 0 110px}
 .tfields{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .tfields label,.scard label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--muted);min-width:0}
 .tfields label.wide,.scard label.wide{grid-column:1/-1}
-.tfields textarea,.scard textarea{resize:vertical;min-height:64px;width:100%}
+.pcard textarea,.tfields textarea,.scard textarea{resize:vertical;min-height:64px;width:100%}
 .tfields input,.scard input,.scard select{width:100%}
 .tgroup.off .tfields{opacity:.45}
 .scard{border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:16px;display:grid;grid-template-columns:200px 1fr;gap:18px}
@@ -393,8 +393,8 @@ function readForm(){
   document.querySelectorAll("#pgrid .pcard[data-key]").forEach(c=>{
     const k=c.dataset.key,v=x=>{const e=c.querySelector("[data-f="+x+"]");return e?(e.type==="checkbox"?e.checked:e.value.trim()):""};
     const p=Number(v("price"));if(v("price")!==""&&p>0)sigPrices[k]=p;
-    if(c.dataset.extra)extra.push({key:k,name:v("name"),desc:v("desc")});
-    else bouquets[k]={name:v("name"),desc:v("desc"),hidden:!v("show")};
+    if(c.dataset.extra)extra.push({key:k,name:v("name"),desc:v("desc"),details:v("details")});
+    else bouquets[k]={name:v("name"),desc:v("desc"),details:v("details"),hidden:!v("show")};
   });
   const shop={whatsapp:($("pwa")||{}).value||"",instagram:(($("pig")||{}).value||"").trim().replace(/^@/,""),payment:[]};
   document.querySelectorAll("#ppay .payrow").forEach(r=>{const m=r.querySelector("[data-f=method]").value.trim(),d=r.querySelector("[data-f=details]").value.trim();if(m||d)shop.payment.push({method:m,details:d})});
@@ -445,7 +445,8 @@ function photoCard(slot,title,b){
   if(b){
     c.dataset.key=b.key;if(b.extra)c.dataset.extra="1";
     field(c,"Bouquet name","name",b.name,b.def||"Bouquet name");
-    field(c,"Short description","desc",b.desc,b.defDesc||"e.g. Red roses with a gold bow");
+    field(c,"Short description (on the card)","desc",b.desc,b.defDesc||"e.g. Red roses with a gold bow");
+    {const l=node("label",null,"Full description (on the product page)");const t=node("textarea");t.dataset.f="details";t.rows=4;t.maxLength=1500;t.value=b.details||"";t.placeholder="e.g. What's inside, size, colours, how long it lasts, good for which occasion…";l.appendChild(t);c.appendChild(l)}
     field(c,b.extra?"Price (Rs), needed":"Price (Rs), optional","price",(SITE.sigPrices||{})[b.key],b.extra?"e.g. 3500":"Worked out automatically","number");
     if(b.extra){const del=node("button","btn alt","Delete bouquet");del.onclick=()=>{if(!confirm("Delete this bouquet? Press Save changes afterwards."))return;c.remove();readForm();renderShop();$("pmsg").textContent="Press Save changes to finish deleting."};c.appendChild(del)}
     else{const l=node("label","chk");const cb=node("input");cb.type="checkbox";cb.dataset.f="show";cb.checked=!b.hidden;l.append(cb,document.createTextNode(" Show on website"));c.appendChild(l)}
@@ -456,8 +457,8 @@ function renderShop(){
   const g=$("pgrid");g.innerHTML="";
   g.appendChild(photoCard("hero","Main photo (top of homepage)",null));
   const bo=SITE.bouquets||{};
-  SIGS_DEF.forEach(([n,dd])=>{const o=bo[n]||{};g.appendChild(photoCard("sig:"+n,n,{key:n,name:o.name||n,desc:o.desc||dd,def:n,defDesc:dd,hidden:o.hidden}))});
-  (SITE.extra||[]).forEach(x=>g.appendChild(photoCard("sig:"+x.key,x.name,{key:x.key,name:x.name,desc:x.desc,extra:true})));
+  SIGS_DEF.forEach(([n,dd])=>{const o=bo[n]||{};g.appendChild(photoCard("sig:"+n,n,{key:n,name:o.name||n,desc:o.desc||dd,details:o.details,def:n,defDesc:dd,hidden:o.hidden}))});
+  (SITE.extra||[]).forEach(x=>g.appendChild(photoCard("sig:"+x.key,x.name,{key:x.key,name:x.name,desc:x.desc,details:x.details,extra:true})));
   const add=node("button","pcard addb","+ Add a new bouquet");add.onclick=()=>{readForm();SITE.extra=(SITE.extra||[]).concat([{key:"b"+Date.now().toString(36),name:"New bouquet",desc:""}]);renderShop();const cs=$("pgrid").querySelectorAll(".pcard[data-extra]");const last=cs[cs.length-1];last.scrollIntoView({behavior:"smooth",block:"center"});const ni=last.querySelector("[data-f=name]");ni.focus();ni.select();$("pmsg").textContent="Add a name, price and photo, then press Save changes."};
   g.appendChild(add);
   const pp=$("pprices");pp.innerHTML="";
