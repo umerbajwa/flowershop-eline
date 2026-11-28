@@ -703,6 +703,22 @@ const PRICES = {
 
 const NS="http://www.w3.org/2000/svg";
 const CFG=window.ELINE_CONFIG||{};
+/* Prices & photos the shop owner sets on the Staff page (cached so the page doesn't flicker) */
+let SITE={};
+const BASE_SIG=Object.assign({},CFG.SIG_PHOTOS||{}),BASE_HERO=CFG.HERO_PHOTO||"";
+const driveImg=id=>"https://drive.google.com/thumbnail?id="+encodeURIComponent(id)+"&sz=w1400";
+function applySite(s){
+  SITE=s&&typeof s==="object"?s:{};
+  const p=SITE.prices||{};
+  for(const k in p){
+    if(typeof p[k]==="number"&&typeof PRICES[k]==="number")PRICES[k]=p[k];
+    else if(p[k]&&typeof p[k]==="object"&&PRICES[k]&&typeof PRICES[k]==="object")for(const j in p[k]){if(j in PRICES[k]&&typeof p[k][j]==="number")PRICES[k][j]=p[k][j]}
+  }
+  const ph=SITE.photos||{};
+  CFG.SIG_PHOTOS=Object.assign({},BASE_SIG);CFG.HERO_PHOTO=BASE_HERO;
+  for(const k in ph){if(k==="hero")CFG.HERO_PHOTO=driveImg(ph[k]);else if(k.startsWith("sig:"))CFG.SIG_PHOTOS[k.slice(4)]=driveImg(ph[k])}
+}
+try{applySite(JSON.parse(localStorage.getItem("eline_site")||"{}"))}catch(_){}
 const WA_NO=(CFG.WHATSAPP||"923187097991").replace(/\D/g,"");
 const IG_DM="https://ig.me/m/"+(CFG.INSTAGRAM||"flowershop_eline");
 const STATUSES=["Received","Payment confirmed","Being made","Ready","Out for delivery","Delivered"];
@@ -855,6 +871,8 @@ function draw(svg,d,interactive){
 
 /* ---------- pricing & descriptions ---------- */
 function price(d){
+  const fixed=SITE.sigPrices&&SITE.sigPrices[d.sig];
+  if(fixed>0)return fixed;
   let t=(PRICES.shape[d.shape]||0)+(PRICES.wrapStyle[d.wrapStyle]||0);
   d.slots.forEach(k=>t+=ITEMS[k]?ITEMS[k].price():0);
   if(BOWC[d.bow])t+=PRICES.bow;
@@ -877,7 +895,8 @@ function describe(d){
 function nameOf(d){return d.sig||"Custom bouquet"}
 
 /* ---------- hero, occasions, workshop ---------- */
-(()=>{if(CFG.HERO_PHOTO){const img=document.createElement("img");img.src=CFG.HERO_PHOTO;img.alt="E-line ribbon bouquet";img.className="hero-photo";$("heroBouquet").replaceWith(img);return}const d=fromSig(SIGS[0]);d.butterflies=2;draw($("heroBouquet"),d,false)})();
+function renderHero(){const h=$("heroBouquet");if(!h)return;if(CFG.HERO_PHOTO){if(h.tagName==="IMG"){h.src=CFG.HERO_PHOTO;return}const img=document.createElement("img");img.id="heroBouquet";img.src=CFG.HERO_PHOTO;img.alt="E-line ribbon bouquet";img.className="hero-photo";h.replaceWith(img);return}if(h.tagName!=="IMG"){const d=fromSig(SIGS[0]);d.butterflies=2;draw(h,d,false)}}
+renderHero();
 const wsd=$("wsDeco");[[120,120,90,"#b0123f"],[60,170,60,"#f2a7b4"],[175,55,55,"#f4ead8"]].forEach(([x,y,s,c])=>use(wsd,"rose",x,y,s,c));
 const OCC=[
   ["Birthdays","Bright, cheerful, made to be shown off",["#f6b38e","#f9cdd5"],"#e9877a","Peach Sunrise"],
@@ -1064,6 +1083,13 @@ $("coForm").addEventListener("submit",async e=>{
 });
 
 refresh();renderBag();
+// fresh prices & photos from the Staff page
+api({action:"site"}).then(j=>{
+  if(!j||!j.ok)return;const site=j.site||{};
+  if(JSON.stringify(site)===JSON.stringify(SITE))return;
+  try{localStorage.setItem("eline_site",JSON.stringify(site))}catch(_){}
+  applySite(site);renderHero();refresh();renderBag();
+}).catch(()=>{});
 
 
 $("addBag2").onclick=()=>addToBag(design);
