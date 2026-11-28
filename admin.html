@@ -76,6 +76,20 @@ main{padding:34px 0 80px}
 .s-Received{background:#fdeccf;color:#8a5a00}.s-Payment-confirmed{background:#dbeaff;color:#1f4f99}.s-Being-made{background:#efe2ff;color:#5b2d99}
 .s-Ready{background:#d9f3e4;color:#1f6b41}.s-Out-for-delivery{background:#d4f0f0;color:#11686b}.s-Delivered{background:#e8e8e8;color:#444}.s-Cancelled{background:#fde0e3;color:#9b1c33}
 .saved{font-size:.8rem;color:#2f7d4f;min-height:1.1em}
+.shop .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.pcard{border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.pcard .ph{aspect-ratio:1;border-radius:12px;background:var(--cream);display:grid;place-items:center;overflow:hidden;color:var(--muted);font-size:.82rem;text-align:center;padding:8px}
+.pcard .ph img{width:100%;height:100%;object-fit:cover}
+.pcard b{font-family:Fraunces,serif;font-weight:400;font-size:1.15rem;color:var(--plum)}
+.pcard .row{display:flex;gap:8px;flex-wrap:wrap}
+.pcard .btn,.prow .btn{padding:9px 14px;font-size:.84rem}
+.btn.alt{background:var(--cream);color:var(--plum);border:1px solid var(--line)}
+.pcard label,.prow label{font-size:.8rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.pcard input,.prow input{width:100%}
+.prices{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:12px 0 16px}
+.prices label{min-width:0}
+.shop h3{font-family:Fraunces,serif;font-weight:400;color:var(--plum);font-size:1.15rem;margin:24px 0 4px}
+.shop .msg{font-size:.85rem;min-height:1.2em}
 .empty{text-align:center;color:var(--muted);padding:40px}
 .setup{background:var(--blush);border-radius:20px;padding:22px;color:var(--plum)}
 .revs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
@@ -136,6 +150,17 @@ h2 .chip{font:500 .74rem Outfit,system-ui,sans-serif;vertical-align:middle;backg
     </div>
     <div class="orders" id="list"></div>
   </div>
+  <div class="panel shop" id="shopPanel">
+    <h2>Shop: photos &amp; prices</h2>
+    <p class="sub">Upload your own bouquet photos and set your prices. The website updates for customers as soon as you save.</p>
+    <h3>Photos &amp; bouquet prices</h3>
+    <p class="sub">Photos save as soon as you upload them. For prices, type them in and press <b>Save prices</b> at the bottom. Leave a bouquet price empty to let the website work it out from the flower and extras prices.</p>
+    <div class="grid" id="pgrid"></div>
+    <h3>Flower &amp; extras prices (Rs)</h3>
+    <p class="sub">Used for bouquets customers design themselves in the studio.</p>
+    <div class="prices" id="pprices"></div>
+    <button class="btn" id="psave">Save prices</button> <span class="msg" id="pmsg"></span>
+  </div>
   <div class="panel" id="revPanel">
     <h2>Reviews <span class="chip" id="revPending" hidden></span></h2>
     <p class="sub">Customers leave reviews on the Reviews page. They only appear on the website after you press Approve.</p>
@@ -182,7 +207,7 @@ async function load(){
     $("asof").textContent="Updated "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
     fillFilters();stats();list();}
   catch(x){$("asof").textContent="Couldn't load orders: "+x.message}
-  loadReviews();
+  loadReviews();loadShop();
 }
 
 let REVIEWS=[];
@@ -216,6 +241,55 @@ function revList(){
 }
 function alertBox(parent,msg){const d=node("div","saved",msg);d.style.color="var(--wine)";parent.appendChild(d)}
 $("rf").addEventListener("input",revList);
+
+/* ---------- Shop: photos & prices ---------- */
+const SIG_NAMES=["Blush Crush","Ruby Royale","Eidi Bloom","Nikkah Ivory","Lilac Daydream","Midnight Gold","Peach Sunrise"];
+const PRICE_FIELDS=[["rose","Ribbon rose (each)",250],["glitterRose","Glitter rose (each)",300],["pearlSpray","Pearl spray",100],["chocolate","Gold chocolate",150],["noteFolding","Note folding (per note)",50],["bow","Bow",150],["teddy","Teddy",800],["crown","Gold crown",350],["pearls","Pearls",200],["lights","Fairy lights",400],["cap","Graduation cap",500],["butterfly","Butterfly (each)",100],["sash","Sash",300],["shape.Dome","Dome shape (extra)",200],["shape.Heart","Heart shape (extra)",500],["wrapStyle.Classic cone","Wrap: Classic cone",200],["wrapStyle.Layered triangle","Wrap: Layered triangle",300],["wrapStyle.Double layer","Wrap: Double layer",350]];
+let SITE={};
+const driveImg=id=>"https://drive.google.com/thumbnail?id="+encodeURIComponent(id)+"&sz=w600";
+const getP=(o,k)=>k.split(".").reduce((a,x)=>a&&a[x],o);
+function shrink(file){return new Promise((res,rej)=>{
+  if(!/^image\//.test(file.type))return rej(new Error("Please choose a photo"));
+  const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const m=1400,sc=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement("canvas");
+    c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(u);let q=.85,d=c.toDataURL("image/jpeg",q);while(d.length>1900000&&q>.4){q-=.1;d=c.toDataURL("image/jpeg",q)}res(d)};
+  img.onerror=()=>rej(new Error("Couldn't read that photo"));img.src=u})}
+function photoCard(slot,title,withPrice){
+  const c=node("div","pcard"),ph=node("div","ph"),id=(SITE.photos||{})[slot];
+  if(id){const i=node("img");i.src=driveImg(id);i.alt=title;ph.appendChild(i)}else ph.textContent="No photo yet (the website shows a drawing)";
+  c.append(ph,node("b",null,title));
+  const msg=node("div","msg"),row=node("div","row");
+  const inp=node("input");inp.type="file";inp.accept="image/*";inp.hidden=true;
+  const up=node("button","btn",id?"Change photo":"Upload photo");up.onclick=()=>inp.click();
+  inp.onchange=async()=>{const f=inp.files[0];if(!f)return;up.disabled=true;msg.style.color="";msg.textContent="Uploading…";
+    try{const data=await shrink(f);const j=await api({action:"admin_site_photo",pin:PIN,slot,photo:data});SITE=j.site||{};renderShop()}
+    catch(x){up.disabled=false;msg.style.color="var(--wine)";msg.textContent="Couldn't upload: "+x.message}};
+  row.append(up,inp);
+  if(id){const rm=node("button","btn alt","Remove");rm.onclick=async()=>{if(!confirm("Remove this photo from the website?"))return;rm.disabled=true;
+    try{const j=await api({action:"admin_site_photo",pin:PIN,slot,remove:true});SITE=j.site||{};renderShop()}catch(x){rm.disabled=false;msg.style.color="var(--wine)";msg.textContent="Couldn't remove: "+x.message}};row.appendChild(rm)}
+  c.appendChild(row);
+  if(withPrice){const l=node("label",null,"Price (Rs), optional");const p=node("input");p.type="number";p.min="0";p.inputMode="numeric";p.dataset.sig=withPrice;
+    const v=(SITE.sigPrices||{})[withPrice];if(v)p.value=v;p.placeholder="Worked out automatically";l.appendChild(p);c.appendChild(l)}
+  c.appendChild(msg);return c;
+}
+function renderShop(){
+  const g=$("pgrid");g.innerHTML="";
+  g.appendChild(photoCard("hero","Main photo (top of homepage)",null));
+  SIG_NAMES.forEach(n=>g.appendChild(photoCard("sig:"+n,n,n)));
+  const pp=$("pprices");pp.innerHTML="";
+  PRICE_FIELDS.forEach(([k,label,def])=>{const l=node("label",null,label);const i=node("input");i.type="number";i.min="0";i.inputMode="numeric";i.dataset.k=k;
+    const v=getP(SITE.prices||{},k);i.value=typeof v==="number"?v:def;l.appendChild(i);pp.appendChild(l)});
+}
+async function loadShop(){try{const j=await api({action:"site"});SITE=j.site||{};renderShop()}catch(x){$("pgrid").innerHTML="";$("pgrid").appendChild(node("div","empty",x.message==="Unknown action"?"Update the order system first (see SETUP.md).":"Couldn't load: "+x.message))}}
+$("psave").onclick=async()=>{
+  const b=$("psave"),m=$("pmsg"),prices={},sigPrices={};
+  document.querySelectorAll("#pprices input").forEach(i=>{const v=Number(i.value);if(i.value===""||!(v>=0))return;const [a,c]=i.dataset.k.split(".");if(c){prices[a]=prices[a]||{};prices[a][c]=v}else prices[a]=v});
+  document.querySelectorAll("#pgrid input[data-sig]").forEach(i=>{const v=Number(i.value);if(i.value!==""&&v>0)sigPrices[i.dataset.sig]=v});
+  b.disabled=true;m.style.color="";m.textContent="Saving…";
+  try{const j=await api({action:"admin_site_save",pin:PIN,prices,sigPrices});SITE=j.site||{};m.textContent="Saved ✓ The website now shows these prices."}
+  catch(x){m.style.color="var(--wine)";m.textContent="Couldn't save: "+x.message}
+  b.disabled=false};
 
 function fillFilters(){
   const fs=$("fs");if(fs.options.length<=2)STATUSES.forEach(s=>fs.appendChild(new Option(s,s)));
