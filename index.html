@@ -413,7 +413,14 @@ section{padding:70px 0}
 .studio{background:#fff;color:var(--ink);border:1px solid rgba(61,15,34,.08)}
 .studio .head h2{color:var(--plum)}.studio .head p{color:var(--muted)}.studio .eyebrow{color:var(--wine)}
 .studio .head{text-align:center;flex-direction:column;align-items:center;justify-content:center}
-.gal img#galMain{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:16px;display:block;background:var(--blush)}
+.gal-main{position:relative}
+.gal-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:16px;background:var(--blush);-webkit-overflow-scrolling:touch}
+.gal-track::-webkit-scrollbar{display:none}
+.gal-track img{flex:0 0 100%;width:100%;aspect-ratio:4/5;object-fit:cover;display:block;scroll-snap-align:center;scroll-snap-stop:always}
+.gal-nav{position:absolute;top:50%;transform:translateY(-50%);left:10px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:var(--plum);font-size:1.6rem;line-height:1;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.15);-webkit-tap-highlight-color:transparent}
+.gal-nav.nx{left:auto;right:10px}.gal-nav[hidden]{display:none}
+.gal-count{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);color:#fff;font-size:.75rem;padding:3px 10px;border-radius:999px;pointer-events:none}
+@media(hover:none){.gal-nav{display:none}}
 .gal-th{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:4px;scrollbar-width:none}
 .gal-th button{flex:none;width:58px;height:58px;border-radius:10px;border:2px solid transparent;background:center/cover var(--blush);cursor:pointer;opacity:.7}
 .gal-th button.on{border-color:var(--plum);opacity:1}
@@ -446,7 +453,7 @@ html,body{overflow-x:clip}
 @media(max-width:900px){.st-left{position:static}.gal{max-width:480px;margin:0 auto}}
 @media(max-width:820px){.studio{margin:0;border-radius:0;border-left:0;border-right:0}}
 /* full-screen photo */
-#pdPh img,#galMain,.xs-in img,.hero-photo{cursor:zoom-in}
+#pdPh img,#galTrack img,.xs-in img,.hero-photo{cursor:zoom-in}
 #shop .sigc{cursor:pointer}
 .cst{margin:4px 14px 0;font-size:.8rem;color:var(--muted)}.cst span{color:var(--gold);letter-spacing:1px}
 .pdp{position:fixed;inset:0;z-index:120;background:rgba(20,6,12,.55);display:flex;align-items:center;justify-content:center;padding:24px}
@@ -628,7 +635,9 @@ html,body{overflow-x:clip}
     <div class="st-grid">
       <div class="st-left">
         <div class="gal" id="gal">
-          <img id="galMain" alt="A ribbon bouquet made by E-line">
+          <div class="gal-main"><div class="gal-track" id="galTrack" aria-label="Photos of our bouquets, swipe to see more"></div>
+            <button class="gal-nav" id="galPrev" type="button" aria-label="Previous photo">‹</button><button class="gal-nav nx" id="galNext" type="button" aria-label="Next photo">›</button>
+            <span class="gal-count" id="galCount"></span></div>
           <div class="gal-th" id="galThumbs"></div>
           <p class="gal-cap">Photos of bouquets we've made. We'll send you a photo of yours before delivery.</p>
         </div>
@@ -1154,13 +1163,25 @@ function buildControls(){
 }
 $("bfMinus").onclick=()=>{if(design.butterflies>0)change(()=>design.butterflies--)};
 $("bfPlus").onclick=()=>{if((design.butterflies||0)<6)change(()=>design.butterflies=(design.butterflies||0)+1)};
-let GAL=0;
+let GAL=0,GAL_KEY="",GAL_PH=[];
 function renderGallery(){
-  const ph=[...new Set([CFG.HERO_PHOTO,...visibleSigs().map(x=>(CFG.SIG_PHOTOS||{})[x.key])].filter(Boolean))];
-  $("gal").hidden=!ph.length;if(!ph.length)return;if(GAL>=ph.length)GAL=0;
-  $("galMain").src=ph[GAL];const th=$("galThumbs");th.innerHTML="";
-  ph.forEach((u,i)=>{const b=btn(th,"",i===GAL,()=>{GAL=i;renderGallery()});b.setAttribute("aria-label","Photo "+(i+1));b.style.backgroundImage=`url("${u}")`});
+  const vs=visibleSigs(),sp=CFG.SIG_PHOTOS||{},sm=CFG.SIG_MORE||{};
+  const ph=[...new Set([CFG.HERO_PHOTO,...vs.map(x=>sp[x.key]),...vs.flatMap(x=>sm[x.key]||[])].filter(Boolean))];
+  $("gal").hidden=!ph.length;if(!ph.length)return;
+  const key=ph.join("|");if(key===GAL_KEY)return;GAL_KEY=key;GAL_PH=ph;if(GAL>=ph.length)GAL=0;
+  const tr=$("galTrack"),th=$("galThumbs");tr.innerHTML="";th.innerHTML="";
+  ph.forEach((u,i)=>{const im=document.createElement("img");im.src=u;im.alt="A ribbon bouquet made by E-line, photo "+(i+1);if(i>1)im.loading="lazy";tr.appendChild(im);
+    const b=btn(th,"",i===GAL,()=>galGo(i));b.setAttribute("aria-label","Photo "+(i+1));b.style.backgroundImage=`url("${u}")`});
+  $("galPrev").hidden=$("galNext").hidden=ph.length<2;
+  requestAnimationFrame(()=>{tr.scrollLeft=GAL*tr.clientWidth;galMark()});
 }
+function galMark(){const tr=$("galTrack");GAL=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));
+  $("galCount").textContent=GAL_PH.length>1?`${GAL+1} / ${GAL_PH.length}`:"";
+  const bs=$("galThumbs").children;[...bs].forEach((b,i)=>b.classList.toggle("on",i===GAL));
+  const on=bs[GAL];if(on){const th=$("galThumbs"),l=on.offsetLeft-th.offsetLeft;if(l<th.scrollLeft||l+on.offsetWidth>th.scrollLeft+th.clientWidth)th.scrollTo({left:l-th.clientWidth/2+on.offsetWidth/2,behavior:"smooth"})}}
+function galGo(i){const tr=$("galTrack"),n=GAL_PH.length;if(!n)return;i=(i+n)%n;tr.scrollTo({left:i*tr.clientWidth,behavior:"smooth"})}
+$("galTrack").addEventListener("scroll",()=>{clearTimeout(galMark.t);galMark.t=setTimeout(galMark,60)},{passive:true});
+$("galPrev").onclick=()=>galGo(GAL-1);$("galNext").onclick=()=>galGo(GAL+1);
 let typing=null;
 $("noteIn").addEventListener("input",e=>{design.note=e.target.value.trim();refresh(true)});
 $("sashText").addEventListener("input",e=>{design.sashText=e.target.value;refresh(true)});
@@ -1229,11 +1250,12 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("pdp").hidden&&$
 $("pdPh").addEventListener("scroll",()=>{const b=$("pdPh"),i=Math.round(b.scrollLeft/Math.max(1,b.clientWidth));$("pdDots").querySelectorAll("i").forEach((d,j)=>d.classList.toggle("on",j===i))},{passive:true});
 /* tap a bouquet photo to see it full screen */
 let LB=[],LBI=0,LBCAP="";
-function showLb(){$("lbImg").src=LB[LBI];$("lbImg").alt=LBCAP||"Bouquet photo";$("lbCap").textContent=(LBCAP||"")+(LB.length>1?`  ·  ${LBI+1} / ${LB.length}`:"");$("lbPrev").hidden=$("lbNext").hidden=LB.length<2}
+function showLb(){$("lbImg").src=LB[LBI];$("lbImg").alt=LBCAP||"Bouquet photo";$("lbCap").textContent=[LBCAP,LB.length>1?`${LBI+1} / ${LB.length}`:""].filter(Boolean).join("  ·  ");$("lbPrev").hidden=$("lbNext").hidden=LB.length<2}
 function openLb(src,cap,set){if(!src)return;LB=set&&set.length?set:[src];LBI=Math.max(0,LB.indexOf(src));LBCAP=cap||"";showLb();$("lb").hidden=false;document.body.style.overflow="hidden"}
 function stepLb(d){if(LB.length<2)return;LBI=(LBI+d+LB.length)%LB.length;showLb()}
 function closeLb(){$("lb").hidden=true;$("lbImg").removeAttribute("src");unlockScroll()}
-document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closest("#pdPh img,#galMain,.xs-in img,.hero-photo");if(!im)return;const c=im.closest(".sigc");const k=im.dataset.key||(im.closest("#pdPh")?PD:""),set=k?[(CFG.SIG_PHOTOS||{})[k]].concat((CFG.SIG_MORE||{})[k]||[]).filter(Boolean):null;openLb(set?set[0]:(im.currentSrc||im.src),c&&c.querySelector("b")?c.querySelector("b").textContent:(k&&PD===k?$("pdName").textContent:""),set);if(set&&im.closest("#pdPh")){LBI=Math.max(0,[...im.parentNode.children].indexOf(im));showLb()}});
+document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closest("#pdPh img,#galTrack img,.xs-in img,.hero-photo");if(!im)return;const c=im.closest(".sigc");const k=im.dataset.key||(im.closest("#pdPh")?PD:""),set=k?[(CFG.SIG_PHOTOS||{})[k]].concat((CFG.SIG_MORE||{})[k]||[]).filter(Boolean):null;openLb(set?set[0]:(im.currentSrc||im.src),c&&c.querySelector("b")?c.querySelector("b").textContent:(k&&PD===k?$("pdName").textContent:""),set);if(set&&im.closest("#pdPh")){LBI=Math.max(0,[...im.parentNode.children].indexOf(im));showLb()}
+  if(im.closest("#galTrack")){LB=GAL_PH.slice();LBI=Math.max(0,[...im.parentNode.children].indexOf(im));LBCAP="";showLb()}});
 $("lb").addEventListener("click",e=>{if(e.target.closest("#lbPrev,#lbNext"))return;closeLb()});
 $("lbPrev").onclick=()=>stepLb(-1);$("lbNext").onclick=()=>stepLb(1);
 let lbX0=null;$("lb").addEventListener("touchstart",e=>{lbX0=e.touches[0].clientX},{passive:true});
