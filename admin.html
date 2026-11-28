@@ -87,9 +87,17 @@ main{padding:34px 0 80px}
 .pcard label,.prow label{font-size:.8rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
 .pcard input,.prow input{width:100%}
 .prices{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:12px 0 16px}
-.prices label{min-width:0}
+.prices label{min-width:0;display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--plum)}
+.prices input,.payrow input{width:100%;box-sizing:border-box}
 .shop h3{font-family:Fraunces,serif;font-weight:400;color:var(--plum);font-size:1.15rem;margin:24px 0 4px}
 .shop .msg{font-size:.85rem;min-height:1.2em}
+.pcard .chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}
+.pcard .chk input{width:auto}
+.addb{border:2px dashed var(--petal);background:var(--cream);color:var(--plum);font:500 1rem Outfit,system-ui,sans-serif;cursor:pointer;justify-content:center;align-items:center;min-height:200px}
+.addb:hover{border-color:var(--wine)}
+.payrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:10px;align-items:end;margin:0 0 10px}
+.payrow label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--plum);min-width:0}
+@media(max-width:600px){.payrow{grid-template-columns:1fr}}
 .empty{text-align:center;color:var(--muted);padding:40px}
 .setup{background:var(--blush);border-radius:20px;padding:22px;color:var(--plum)}
 .revs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
@@ -151,15 +159,26 @@ h2 .chip{font:500 .74rem Outfit,system-ui,sans-serif;vertical-align:middle;backg
     <div class="orders" id="list"></div>
   </div>
   <div class="panel shop" id="shopPanel">
-    <h2>Shop: photos &amp; prices</h2>
-    <p class="sub">Upload your own bouquet photos and set your prices. The website updates for customers as soon as you save.</p>
-    <h3>Photos &amp; bouquet prices</h3>
-    <p class="sub">Photos save as soon as you upload them. For prices, type them in and press <b>Save prices</b> at the bottom. Leave a bouquet price empty to let the website work it out from the flower and extras prices.</p>
+    <h2>Shop: bouquets, photos &amp; prices</h2>
+    <p class="sub">Rename bouquets, add new ones, upload your own photos and set your prices. The website updates for customers as soon as you save.</p>
+    <h3>Bouquets</h3>
+    <p class="sub">Photos save as soon as you upload them. For names, descriptions and prices, type them in and press <b>Save changes</b> at the bottom. Leave a price empty to let the website work it out from the flower and extras prices.</p>
     <div class="grid" id="pgrid"></div>
     <h3>Flower &amp; extras prices (Rs)</h3>
     <p class="sub">Used for bouquets customers design themselves in the studio.</p>
     <div class="prices" id="pprices"></div>
-    <button class="btn" id="psave">Save prices</button> <span class="msg" id="pmsg"></span>
+    <h3>Contact &amp; payment details</h3>
+    <p class="sub">Where customers send their orders, and the accounts shown at checkout for the advance payment.</p>
+    <div class="prices" id="pcontact"></div>
+    <div id="ppay"></div>
+    <button class="btn alt" id="addPay" type="button">+ Add a payment account</button>
+    <p style="margin-top:18px"><button class="btn" id="psave">Save changes</button> <span class="msg" id="pmsg"></span></p>
+  </div>
+  <div class="panel shop" id="pinPanel">
+    <h2>Staff PIN</h2>
+    <p class="sub">The PIN used to open this page. Choose 4 to 8 digits and keep it private.</p>
+    <div class="prices"><label>New PIN<input id="np1" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label><label>Type it again<input id="np2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label></div>
+    <button class="btn" id="pinSave" type="button">Change PIN</button> <span class="msg" id="pinMsg"></span>
   </div>
   <div class="panel" id="revPanel">
     <h2>Reviews <span class="chip" id="revPending" hidden></span></h2>
@@ -242,8 +261,8 @@ function revList(){
 function alertBox(parent,msg){const d=node("div","saved",msg);d.style.color="var(--wine)";parent.appendChild(d)}
 $("rf").addEventListener("input",revList);
 
-/* ---------- Shop: photos & prices ---------- */
-const SIG_NAMES=["Blush Crush","Ruby Royale","Eidi Bloom","Nikkah Ivory","Lilac Daydream","Midnight Gold","Peach Sunrise"];
+/* ---------- Shop: bouquets, photos & prices ---------- */
+const SIGS_DEF=[["Blush Crush","Pink & baby pink with pearls"],["Ruby Royale","Red & glitter roses, gold crown"],["Eidi Bloom","Money notes & pink roses"],["Nikkah Ivory","Ivory heart with champagne & gold"],["Lilac Daydream","Lilac, baby blue & white"],["Midnight Gold","Black & gold roses, chocolates"],["Peach Sunrise","Peach & champagne with a teddy"]];
 const PRICE_FIELDS=[["rose","Ribbon rose (each)",250],["glitterRose","Glitter rose (each)",300],["pearlSpray","Pearl spray",100],["chocolate","Gold chocolate",150],["noteFolding","Note folding (per note)",50],["bow","Bow",150],["teddy","Teddy",800],["crown","Gold crown",350],["pearls","Pearls",200],["lights","Fairy lights",400],["cap","Graduation cap",500],["butterfly","Butterfly (each)",100],["sash","Sash",300],["shape.Dome","Dome shape (extra)",200],["shape.Heart","Heart shape (extra)",500],["wrapStyle.Classic cone","Wrap: Classic cone",200],["wrapStyle.Layered triangle","Wrap: Layered triangle",300],["wrapStyle.Double layer","Wrap: Double layer",350]];
 let SITE={};
 const driveImg=id=>"https://drive.google.com/thumbnail?id="+encodeURIComponent(id)+"&sz=w600";
@@ -255,39 +274,92 @@ function shrink(file){return new Promise((res,rej)=>{
     c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
     URL.revokeObjectURL(u);let q=.85,d=c.toDataURL("image/jpeg",q);while(d.length>1900000&&q>.4){q-=.1;d=c.toDataURL("image/jpeg",q)}res(d)};
   img.onerror=()=>rej(new Error("Couldn't read that photo"));img.src=u})}
-function photoCard(slot,title,withPrice){
+/* copy what's typed on screen into SITE, so re-drawing never loses unsaved typing */
+function readForm(){
+  const prices={},sigPrices={},bouquets={},extra=[];
+  document.querySelectorAll("#pprices input").forEach(i=>{const v=Number(i.value);if(i.value===""||!(v>=0))return;const [a,c]=i.dataset.k.split(".");if(c){prices[a]=prices[a]||{};prices[a][c]=v}else prices[a]=v});
+  document.querySelectorAll("#pgrid .pcard[data-key]").forEach(c=>{
+    const k=c.dataset.key,v=x=>{const e=c.querySelector("[data-f="+x+"]");return e?(e.type==="checkbox"?e.checked:e.value.trim()):""};
+    const p=Number(v("price"));if(v("price")!==""&&p>0)sigPrices[k]=p;
+    if(c.dataset.extra)extra.push({key:k,name:v("name"),desc:v("desc")});
+    else bouquets[k]={name:v("name"),desc:v("desc"),hidden:!v("show")};
+  });
+  const shop={whatsapp:($("pwa")||{}).value||"",instagram:(($("pig")||{}).value||"").trim().replace(/^@/,""),payment:[]};
+  document.querySelectorAll("#ppay .payrow").forEach(r=>{const m=r.querySelector("[data-f=method]").value.trim(),d=r.querySelector("[data-f=details]").value.trim();if(m||d)shop.payment.push({method:m,details:d})});
+  if(document.querySelector("#pgrid .pcard[data-key]")){SITE.prices=prices;SITE.sigPrices=sigPrices;SITE.bouquets=bouquets;SITE.extra=extra;SITE.shop=shop}
+  return {prices,sigPrices,bouquets,extra,shop};
+}
+function field(c,label,f,val,ph,type){const l=node("label",null,label);const i=node("input");i.dataset.f=f;i.type=type||"text";if(type==="number"){i.min="0";i.inputMode="numeric"}else i.maxLength=f==="name"?40:90;if(val!=null&&val!=="")i.value=val;if(ph)i.placeholder=ph;l.appendChild(i);c.appendChild(l);return i}
+function photoCard(slot,title,b){
   const c=node("div","pcard"),ph=node("div","ph"),id=(SITE.photos||{})[slot];
-  if(id){const i=node("img");i.src=driveImg(id);i.alt=title;ph.appendChild(i)}else ph.textContent="No photo yet (the website shows a drawing)";
-  c.append(ph,node("b",null,title));
+  if(id){const i=node("img");i.src=driveImg(id);i.alt=title;ph.appendChild(i)}else ph.textContent=b&&b.extra?"Add a photo. New bouquets show on the website once they have a photo and a price.":"No photo yet (the website shows a drawing)";
+  c.appendChild(ph);
+  if(!b)c.appendChild(node("b",null,title));
   const msg=node("div","msg"),row=node("div","row");
   const inp=node("input");inp.type="file";inp.accept="image/*";inp.hidden=true;
   const up=node("button","btn",id?"Change photo":"Upload photo");up.onclick=()=>inp.click();
   inp.onchange=async()=>{const f=inp.files[0];if(!f)return;up.disabled=true;msg.style.color="";msg.textContent="Uploading…";
-    try{const data=await shrink(f);const j=await api({action:"admin_site_photo",pin:PIN,slot,photo:data});SITE=j.site||{};renderShop()}
+    try{const data=await shrink(f);const j=await api({action:"admin_site_photo",pin:PIN,slot,photo:data});readForm();SITE.photos=(j.site||{}).photos||{};renderShop()}
     catch(x){up.disabled=false;msg.style.color="var(--wine)";msg.textContent="Couldn't upload: "+x.message}};
   row.append(up,inp);
-  if(id){const rm=node("button","btn alt","Remove");rm.onclick=async()=>{if(!confirm("Remove this photo from the website?"))return;rm.disabled=true;
-    try{const j=await api({action:"admin_site_photo",pin:PIN,slot,remove:true});SITE=j.site||{};renderShop()}catch(x){rm.disabled=false;msg.style.color="var(--wine)";msg.textContent="Couldn't remove: "+x.message}};row.appendChild(rm)}
+  if(id){const rm=node("button","btn alt","Remove photo");rm.onclick=async()=>{if(!confirm("Remove this photo from the website?"))return;rm.disabled=true;
+    try{const j=await api({action:"admin_site_photo",pin:PIN,slot,remove:true});readForm();SITE.photos=(j.site||{}).photos||{};renderShop()}catch(x){rm.disabled=false;msg.style.color="var(--wine)";msg.textContent="Couldn't remove: "+x.message}};row.appendChild(rm)}
   c.appendChild(row);
-  if(withPrice){const l=node("label",null,"Price (Rs), optional");const p=node("input");p.type="number";p.min="0";p.inputMode="numeric";p.dataset.sig=withPrice;
-    const v=(SITE.sigPrices||{})[withPrice];if(v)p.value=v;p.placeholder="Worked out automatically";l.appendChild(p);c.appendChild(l)}
+  if(b){
+    c.dataset.key=b.key;if(b.extra)c.dataset.extra="1";
+    field(c,"Bouquet name","name",b.name,b.def||"Bouquet name");
+    field(c,"Short description","desc",b.desc,b.defDesc||"e.g. Red roses with a gold bow");
+    field(c,b.extra?"Price (Rs), needed":"Price (Rs), optional","price",(SITE.sigPrices||{})[b.key],b.extra?"e.g. 3500":"Worked out automatically","number");
+    if(b.extra){const del=node("button","btn alt","Delete bouquet");del.onclick=()=>{if(!confirm("Delete this bouquet? Press Save changes afterwards."))return;c.remove();readForm();renderShop();$("pmsg").textContent="Press Save changes to finish deleting."};c.appendChild(del)}
+    else{const l=node("label","chk");const cb=node("input");cb.type="checkbox";cb.dataset.f="show";cb.checked=!b.hidden;l.append(cb,document.createTextNode(" Show on website"));c.appendChild(l)}
+  }
   c.appendChild(msg);return c;
 }
 function renderShop(){
   const g=$("pgrid");g.innerHTML="";
   g.appendChild(photoCard("hero","Main photo (top of homepage)",null));
-  SIG_NAMES.forEach(n=>g.appendChild(photoCard("sig:"+n,n,n)));
+  const bo=SITE.bouquets||{};
+  SIGS_DEF.forEach(([n,dd])=>{const o=bo[n]||{};g.appendChild(photoCard("sig:"+n,n,{key:n,name:o.name||n,desc:o.desc||dd,def:n,defDesc:dd,hidden:o.hidden}))});
+  (SITE.extra||[]).forEach(x=>g.appendChild(photoCard("sig:"+x.key,x.name,{key:x.key,name:x.name,desc:x.desc,extra:true})));
+  const add=node("button","pcard addb","+ Add a new bouquet");add.onclick=()=>{readForm();SITE.extra=(SITE.extra||[]).concat([{key:"b"+Date.now().toString(36),name:"New bouquet",desc:""}]);renderShop();const cs=$("pgrid").querySelectorAll(".pcard[data-extra]");const last=cs[cs.length-1];last.scrollIntoView({behavior:"smooth",block:"center"});const ni=last.querySelector("[data-f=name]");ni.focus();ni.select();$("pmsg").textContent="Add a name, price and photo, then press Save changes."};
+  g.appendChild(add);
   const pp=$("pprices");pp.innerHTML="";
   PRICE_FIELDS.forEach(([k,label,def])=>{const l=node("label",null,label);const i=node("input");i.type="number";i.min="0";i.inputMode="numeric";i.dataset.k=k;
     const v=getP(SITE.prices||{},k);i.value=typeof v==="number"?v:def;l.appendChild(i);pp.appendChild(l)});
+  const sh=SITE.shop||{},pc=$("pcontact");pc.innerHTML="";
+  const wl=node("label",null,"WhatsApp for orders"),wi=node("input");wi.id="pwa";wi.inputMode="tel";wi.placeholder="e.g. 0318 7097991";const wd=String(sh.whatsapp||"").replace(/\D/g,"");wi.value=!wd?"0318 7097991":/^92\d{10}$/.test(wd)?"0"+wd.slice(2):wd;wl.appendChild(wi);
+  const il=node("label",null,"Instagram username"),ii=node("input");ii.id="pig";ii.placeholder="flowershop_eline";ii.value=sh.instagram||"flowershop_eline";il.appendChild(ii);
+  pc.append(wl,il);
+  const pays=(sh.payment&&sh.payment.length)?sh.payment:[{method:"Raast",details:""},{method:"Easypaisa",details:""},{method:"JazzCash",details:""},{method:"Bank transfer",details:""}];
+  $("ppay").innerHTML="";pays.forEach(addPayRow);
 }
+function addPayRow(p){
+  const r=node("div","payrow");
+  const ml=node("label",null,"Payment method"),mi=node("input");mi.dataset.f="method";mi.maxLength=30;mi.placeholder="e.g. Easypaisa";mi.value=p.method||"";ml.appendChild(mi);
+  const dl=node("label",null,"Account details customers see"),di=node("input");di.dataset.f="details";di.maxLength=140;di.placeholder="e.g. 0318 7097991, account name";di.value=p.details||"";dl.appendChild(di);
+  const del=node("button","btn alt","Remove");del.type="button";del.onclick=()=>r.remove();
+  r.append(ml,dl,del);$("ppay").appendChild(r);return r;
+}
+$("addPay").onclick=()=>{addPayRow({}).querySelector("input").focus()};
+$("pinSave").onclick=async()=>{
+  const a=$("np1").value.trim(),b=$("np2").value.trim(),m=$("pinMsg");m.style.color="var(--wine)";
+  if(!/^\d{4,8}$/.test(a)){m.textContent="Use 4 to 8 digits.";return}
+  if(a!==b){m.textContent="The two PINs don't match.";return}
+  $("pinSave").disabled=true;m.style.color="";m.textContent="Saving…";
+  try{await api({action:"admin_pin",pin:PIN,newPin:a});PIN=a;try{sessionStorage.setItem("eline_pin",a)}catch(_){};$("np1").value=$("np2").value="";m.textContent="PIN changed ✓ Use the new PIN next time."}
+  catch(x){m.style.color="var(--wine)";m.textContent="Couldn't change it: "+(x.message==="Unknown action"?"update the order system first":x.message)}
+  $("pinSave").disabled=false};
 async function loadShop(){try{const j=await api({action:"site"});SITE=j.site||{};renderShop()}catch(x){$("pgrid").innerHTML="";$("pgrid").appendChild(node("div","empty",x.message==="Unknown action"?"Update the order system first (see SETUP.md).":"Couldn't load: "+x.message))}}
 $("psave").onclick=async()=>{
-  const b=$("psave"),m=$("pmsg"),prices={},sigPrices={};
-  document.querySelectorAll("#pprices input").forEach(i=>{const v=Number(i.value);if(i.value===""||!(v>=0))return;const [a,c]=i.dataset.k.split(".");if(c){prices[a]=prices[a]||{};prices[a][c]=v}else prices[a]=v});
-  document.querySelectorAll("#pgrid input[data-sig]").forEach(i=>{const v=Number(i.value);if(i.value!==""&&v>0)sigPrices[i.dataset.sig]=v});
+  const b=$("psave"),m=$("pmsg"),f=readForm();
+  const bad=f.extra.find(x=>!x.name||!(f.sigPrices[x.key]>0));
+  if(bad){m.style.color="var(--wine)";m.textContent="Each new bouquet needs a name and a price.";return}
+  const wd=f.shop.whatsapp.replace(/\D/g,"");
+  if(wd.length<10){m.style.color="var(--wine)";m.textContent="Please check the WhatsApp number.";return}
+  if(f.shop.payment.some(p=>!p.method)){m.style.color="var(--wine)";m.textContent="Each payment account needs a method name.";return}
+  if(Object.values(f.bouquets).some(x=>!x.name)){m.style.color="var(--wine)";m.textContent="Every bouquet needs a name.";return}
   b.disabled=true;m.style.color="";m.textContent="Saving…";
-  try{const j=await api({action:"admin_site_save",pin:PIN,prices,sigPrices});SITE=j.site||{};m.textContent="Saved ✓ The website now shows these prices."}
+  try{const j=await api({action:"admin_site_save",pin:PIN,...f});SITE=j.site||{};renderShop();m.textContent="Saved ✓ The website now shows these changes."}
   catch(x){m.style.color="var(--wine)";m.textContent="Couldn't save: "+x.message}
   b.disabled=false};
 
