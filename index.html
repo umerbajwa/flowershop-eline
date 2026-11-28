@@ -444,7 +444,44 @@ section{padding:70px 0}
 @media(max-width:900px){.st-left{position:static}.gal{max-width:480px;margin:0 auto}}
 @media(max-width:820px){.studio{margin:0;border-radius:0;border-left:0;border-right:0}}
 /* full-screen photo */
-#sigs .sigc img,#galMain,.xs-in img,.hero-photo{cursor:zoom-in}
+#pdPh img,#galMain,.xs-in img,.hero-photo{cursor:zoom-in}
+#shop .sigc{cursor:pointer}
+.cst{margin:4px 14px 0;font-size:.8rem;color:var(--muted)}.cst span{color:var(--gold);letter-spacing:1px}
+.pdp{position:fixed;inset:0;z-index:120;background:rgba(20,6,12,.55);display:flex;align-items:center;justify-content:center;padding:24px}
+.pdp[hidden]{display:none}
+.pdp-in{position:relative;background:var(--cream);color:var(--ink);width:min(980px,100%);max-height:100%;overflow:auto;border-radius:24px;display:grid;grid-template-columns:1.1fr 1fr;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.pdp-x{position:absolute;top:12px;right:12px;z-index:3;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--plum);font-size:1.1rem;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.pdp-media{position:relative;background:var(--blush);min-width:0}
+.pdp-ph{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;height:100%}
+.pdp-ph::-webkit-scrollbar{display:none}
+.pdp-ph img{flex:0 0 100%;width:100%;aspect-ratio:4/5;object-fit:cover;scroll-snap-align:start;display:block}
+.pdp-dots{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.pdp-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.55)}.pdp-dots i.on{background:#fff;width:18px;border-radius:4px}
+.pdp-b{padding:30px 28px 28px;min-width:0}
+.pdp-b h2{font-family:Fraunces,serif;font-weight:400;font-size:clamp(1.7rem,3.4vw,2.3rem);color:var(--plum);line-height:1.1;margin:0 40px 8px 0}
+.pdp-rate{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted);margin-bottom:12px;flex-wrap:wrap}
+.pdp-rate .st{color:var(--gold);font-size:1.05rem;letter-spacing:2px}
+.pdp-rate a{color:var(--wine)}
+.pdp-price{font-family:Fraunces,serif;font-size:1.6rem;color:var(--wine);margin-bottom:16px}
+.pdp-desc{font-size:1rem;color:var(--ink);margin:0 0 10px}
+.pdp-det{white-space:pre-line;color:var(--muted);font-size:.93rem;line-height:1.6;margin-bottom:18px}
+.pdp-act{display:grid;gap:10px;margin:18px 0 12px}
+.pdp-act button{padding:15px 20px;border-radius:999px;font:500 1rem Outfit,system-ui,sans-serif;cursor:pointer;border:1.5px solid var(--plum)}
+.pdp-act .add{background:var(--plum);color:var(--cream)}.pdp-act .cus{background:transparent;color:var(--plum)}
+.pdp-wa{display:block;text-align:center;color:var(--wine);font-size:.9rem;margin-bottom:6px}
+.pdp-revs{border-top:1px solid rgba(61,15,34,.1);margin-top:18px;padding-top:16px}
+.pdp-revs h3{font-family:Fraunces,serif;font-weight:400;color:var(--plum);font-size:1.25rem;margin:0 0 10px}
+.prv{padding:12px 0;border-bottom:1px solid rgba(61,15,34,.07)}.prv:last-child{border:0}
+.prv .st{color:var(--gold);letter-spacing:1px;font-size:.9rem}.prv p{margin:4px 0;font-size:.93rem}.prv small{color:var(--muted)}
+.prv img{width:64px;height:64px;object-fit:cover;border-radius:10px;float:right;margin-left:10px}
+@media(max-width:820px){
+  .pdp{padding:0;align-items:stretch}
+  .pdp-in{grid-template-columns:1fr;border-radius:0;width:100%;height:100%;max-height:none;box-shadow:none}
+  .pdp-ph{height:auto}
+  .pdp-b{padding:22px 18px 40px}
+  .pdp-act{position:sticky;bottom:0;background:var(--cream);padding:10px 0 4px;margin:14px 0 8px;grid-template-columns:1fr auto}
+  .pdp-act:has(.cus[hidden]){grid-template-columns:1fr}
+}
 .lb{position:fixed;inset:0;z-index:200;background:rgba(20,6,12,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 14px 24px;cursor:zoom-out}
 .lb[hidden]{display:none}
 .lb img{max-width:100%;max-height:calc(100vh - 120px);object-fit:contain;border-radius:10px}
@@ -734,6 +771,22 @@ section{padding:70px 0}
   <button type="button" id="tabBag"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><b id="tabBagCount" hidden>0</b>Bag</button>
 </nav>
 
+<div class="pdp" id="pdp" hidden role="dialog" aria-modal="true" aria-labelledby="pdName">
+  <div class="pdp-in">
+    <button class="pdp-x" id="pdX" type="button" aria-label="Close">✕</button>
+    <div class="pdp-media"><div class="pdp-ph" id="pdPh"></div><div class="pdp-dots" id="pdDots"></div></div>
+    <div class="pdp-b">
+      <h2 id="pdName"></h2>
+      <div class="pdp-rate" id="pdRate"></div>
+      <div class="pdp-price" id="pdPrice"></div>
+      <p class="pdp-desc" id="pdDesc"></p>
+      <div class="pdp-det" id="pdDet"></div>
+      <div class="pdp-act"><button class="add" id="pdAdd" type="button">Add to bag</button><button class="cus" id="pdCust" type="button">Customise</button></div>
+      <a class="pdp-wa" id="pdWa" target="_blank" rel="noopener">Ask about this bouquet on WhatsApp</a>
+      <div class="pdp-revs" id="pdRevs" hidden></div>
+    </div>
+  </div>
+</div>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo">
   <button class="lb-x" id="lbX" type="button" aria-label="Close photo">✕</button>
   <button class="lb-nav" id="lbPrev" type="button" aria-label="Previous photo" hidden>‹</button>
@@ -912,8 +965,8 @@ function fromSig(sg){const d=JSON.parse(JSON.stringify(sg.d));d.slots=mix(SIZES[
 /* Bouquets as the shop owner set them on the Staff page: renamed, hidden, or brand-new (photo-only) */
 function visibleSigs(){
   const b=SITE.bouquets||{},out=[],ph=CFG.SIG_PHOTOS||{};
-  SIGS.forEach(s=>{const o=b[s.name]||{};if(o.hidden)return;out.push(Object.assign({},s,{key:s.name,name:o.name||s.name,desc:o.desc||s.desc}))});
-  (SITE.extra||[]).forEach(x=>{if(x&&x.key&&x.name&&ph[x.key]&&(SITE.sigPrices||{})[x.key]>0)out.push({key:x.key,name:x.name,desc:x.desc||"",photoOnly:true,d:SIGS[0].d})});
+  SIGS.forEach(s=>{const o=b[s.name]||{};if(o.hidden)return;out.push(Object.assign({},s,{key:s.name,name:o.name||s.name,desc:o.desc||s.desc,details:o.details||""}))});
+  (SITE.extra||[]).forEach(x=>{if(x&&x.key&&x.name&&ph[x.key]&&(SITE.sigPrices||{})[x.key]>0)out.push({key:x.key,name:x.name,desc:x.desc||"",details:x.details||"",photoOnly:true,d:SIGS[0].d})});
   return out;
 }
 const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1086,7 +1139,10 @@ function buildControls(){
     const ph=(CFG.SIG_PHOTOS||{})[s.key];
     if(ph){const img=document.createElement("img");img.src=ph;img.alt=s.name+" ribbon bouquet";img.loading="lazy";img.dataset.key=s.key;card.appendChild(img);const more=((CFG.SIG_MORE||{})[s.key]||[]).length;if(more){card.classList.add("hasmore");card.insertAdjacentHTML("beforeend",`<span class="phn">1/${more+1}</span>`)}}
     else{const svg=el("svg",{viewBox:"0 0 400 400","aria-hidden":"true"},card);draw(svg,d,false)}
-    card.insertAdjacentHTML("beforeend",`<b>${esc(s.name)}</b><small>${esc(s.desc)}</small><div class="sigp">${rs(price(d))}</div>`);
+    card.insertAdjacentHTML("beforeend",`<b>${esc(s.name)}</b><small>${esc(s.desc)}</small>${cardStars(s)}<div class="sigp">${rs(price(d))}</div>`);
+    card.dataset.key=s.key;card.tabIndex=0;card.setAttribute("role","link");card.setAttribute("aria-label",s.name+": see details");
+    card.addEventListener("click",e=>{if(e.target.closest("button"))return;openPdp(s.key)});
+    card.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target===card)openPdp(s.key)});
     const row=document.createElement("div");row.className="sigb";
     if(!s.photoOnly)btn(row,"Customise",false,()=>{loadDesign(fromSig(s),false);document.querySelector(".st-grid").scrollIntoView({behavior:"smooth",block:"start"})});
     btn(row,"Add to bag",false,()=>addToBag(fromSig(s)),"solid");
@@ -1120,13 +1176,62 @@ function addToBag(d){
   bag.push({id:Date.now()+Math.random(),design:JSON.parse(JSON.stringify(d)),qty:1});saveBag();renderBag();openBag("bag");
 }
 $("addBag").onclick=()=>addToBag(design);
+/* ---------- product page: tap a bouquet in the shop ---------- */
+let REVS=[],PD=null;
+function unlockScroll(){if($("lb").hidden&&$("pdp").hidden&&$("bagWrap").hidden)document.body.style.overflow=""}
+const lc=x=>String(x||"").trim().toLowerCase();
+function revsFor(s){const n=[lc(s.name),lc(s.key)];return REVS.filter(r=>(r.items||[]).some(i=>n.includes(lc(i))))}
+const avgOf=l=>l.reduce((a,r)=>a+(Math.max(1,Math.min(5,+r.rating||5))),0)/l.length;
+const starTxt=v=>{const n=Math.round(v);return "★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n)};
+function cardStars(s){const l=revsFor(s);return l.length?`<div class="cst"><span>${starTxt(avgOf(l))}</span> (${l.length})</div>`:""}
+function photosOf(k){return[(CFG.SIG_PHOTOS||{})[k]].concat((CFG.SIG_MORE||{})[k]||[]).filter(Boolean)}
+function renderPdp(){
+  const s=visibleSigs().find(x=>x.key===PD);if(!s){PD=null;closePdp();return}
+  const d=fromSig(s),ph=photosOf(s.key),box=$("pdPh");box.innerHTML="";box.scrollLeft=0;
+  if(ph.length)ph.forEach((u,i)=>{const im=document.createElement("img");im.src=u;im.alt=s.name+" ribbon bouquet, photo "+(i+1);if(i)im.loading="lazy";box.appendChild(im)});
+  else{const svg=el("svg",{viewBox:"0 0 400 400","aria-hidden":"true"},box);svg.style.cssText="width:100%;aspect-ratio:1";draw(svg,d,false)}
+  $("pdDots").innerHTML=ph.length>1?ph.map((_,i)=>`<i${i?"":' class="on"'}></i>`).join(""):"";
+  $("pdName").textContent=s.name;$("pdPrice").textContent=rs(price(d));
+  $("pdDesc").textContent=s.desc||"";$("pdDet").textContent=s.details||"";
+  const l=revsFor(s),r=$("pdRate");
+  if(l.length)r.innerHTML=`<span class="st" aria-label="${avgOf(l).toFixed(1)} out of 5 stars">${starTxt(avgOf(l))}</span><span>${avgOf(l).toFixed(1)} · ${l.length} review${l.length>1?"s":""}</span>`;
+  else if(REVS.length)r.innerHTML=`<span>No reviews for this bouquet yet</span><span>·</span><a href="#reviews" id="pdShopRev">Shop rating ${avgOf(REVS).toFixed(1)}★ from ${REVS.length} review${REVS.length>1?"s":""}</a>`;
+  else r.innerHTML=`<span>No reviews yet</span>`;
+  const sr=$("pdShopRev");if(sr)sr.onclick=e=>{e.preventDefault();closePdp();setTimeout(()=>{const t=$("reviews")||document.querySelector("[data-sec=reviews]");if(t)t.scrollIntoView({behavior:"smooth"})},60)};
+  const rv=$("pdRevs");rv.hidden=!l.length;rv.innerHTML="";
+  if(l.length){rv.insertAdjacentHTML("beforeend","<h3>Customer reviews</h3>");
+    l.slice(0,6).forEach(x=>{const n=Math.max(1,Math.min(5,+x.rating||5)),div=document.createElement("div");div.className="prv";
+      div.innerHTML=(x.photo?`<img src="${esc(x.photo)}" alt="" loading="lazy">`:"")+`<span class="st">${starTxt(n)}</span><p>${esc(x.text)}</p><small><b>${esc(x.name||"Customer")}</b>${x.occasion?" · "+esc(x.occasion):""}</small>`;rv.appendChild(div)})}
+  $("pdCust").hidden=!!s.photoOnly;
+  $("pdAdd").onclick=()=>{closePdp(true);addToBag(fromSig(s))};
+  $("pdCust").onclick=()=>{closePdp(true);loadDesign(fromSig(s),false);setTimeout(()=>document.querySelector(".st-grid").scrollIntoView({behavior:"smooth",block:"start"}),60)};
+  $("pdWa").href="https://wa.me/"+(typeof WA_NO!=="undefined"&&WA_NO?WA_NO:"923187097991")+"?text="+encodeURIComponent(`Hi E-line! I'd like to ask about the ${s.name} bouquet.`);
+}
+function openPdp(k,noPush){
+  PD=k;renderPdp();if(!PD)return;$("pdp").hidden=false;document.body.style.overflow="hidden";$("pdp").querySelector(".pdp-in").scrollTop=0;
+  if(!noPush)try{history.pushState({pdp:k},"","#bouquet="+encodeURIComponent(k))}catch(_){}
+  $("pdX").focus({preventScroll:true});
+}
+function closePdp(fromAction){
+  if($("pdp").hidden)return;
+  if(history.state&&history.state.pdp){history.back();return}
+  $("pdp").hidden=true;PD=null;unlockScroll();
+  if(/^#bouquet=/.test(location.hash))try{history.replaceState(null,"",location.pathname+location.search)}catch(_){}
+}
+window.addEventListener("popstate",()=>{const m=/^#bouquet=(.+)$/.exec(location.hash);
+  if(m){openPdp(decodeURIComponent(m[1]),true);return}
+  if(!$("pdp").hidden){$("pdp").hidden=true;PD=null;unlockScroll()}});
+$("pdX").onclick=()=>closePdp();
+$("pdp").addEventListener("click",e=>{if(e.target===$("pdp"))closePdp()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("pdp").hidden&&$("lb").hidden)closePdp()});
+$("pdPh").addEventListener("scroll",()=>{const b=$("pdPh"),i=Math.round(b.scrollLeft/Math.max(1,b.clientWidth));$("pdDots").querySelectorAll("i").forEach((d,j)=>d.classList.toggle("on",j===i))},{passive:true});
 /* tap a bouquet photo to see it full screen */
 let LB=[],LBI=0,LBCAP="";
 function showLb(){$("lbImg").src=LB[LBI];$("lbImg").alt=LBCAP||"Bouquet photo";$("lbCap").textContent=(LBCAP||"")+(LB.length>1?`  ·  ${LBI+1} / ${LB.length}`:"");$("lbPrev").hidden=$("lbNext").hidden=LB.length<2}
 function openLb(src,cap,set){if(!src)return;LB=set&&set.length?set:[src];LBI=Math.max(0,LB.indexOf(src));LBCAP=cap||"";showLb();$("lb").hidden=false;document.body.style.overflow="hidden"}
 function stepLb(d){if(LB.length<2)return;LBI=(LBI+d+LB.length)%LB.length;showLb()}
-function closeLb(){$("lb").hidden=true;$("lbImg").removeAttribute("src");document.body.style.overflow=""}
-document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closest("#sigs .sigc img,#galMain,.xs-in img,.hero-photo");if(!im)return;const c=im.closest(".sigc");const k=im.dataset.key,set=k?[(CFG.SIG_PHOTOS||{})[k]].concat((CFG.SIG_MORE||{})[k]||[]).filter(Boolean):null;openLb(set?set[0]:(im.currentSrc||im.src),c&&c.querySelector("b")?c.querySelector("b").textContent:"",set)});
+function closeLb(){$("lb").hidden=true;$("lbImg").removeAttribute("src");unlockScroll()}
+document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closest("#pdPh img,#galMain,.xs-in img,.hero-photo");if(!im)return;const c=im.closest(".sigc");const k=im.dataset.key||(im.closest("#pdPh")?PD:""),set=k?[(CFG.SIG_PHOTOS||{})[k]].concat((CFG.SIG_MORE||{})[k]||[]).filter(Boolean):null;openLb(set?set[0]:(im.currentSrc||im.src),c&&c.querySelector("b")?c.querySelector("b").textContent:(k&&PD===k?$("pdName").textContent:""),set);if(set&&im.closest("#pdPh")){LBI=Math.max(0,[...im.parentNode.children].indexOf(im));showLb()}});
 $("lb").addEventListener("click",e=>{if(e.target.closest("#lbPrev,#lbNext"))return;closeLb()});
 $("lbPrev").onclick=()=>stepLb(-1);$("lbNext").onclick=()=>stepLb(1);
 let lbX0=null;$("lb").addEventListener("touchstart",e=>{lbX0=e.touches[0].clientX},{passive:true});
@@ -1257,8 +1362,10 @@ api({action:"site"}).then(j=>{
   if(!j||!j.ok)return;const site=j.site||{};
   if(JSON.stringify(site)===JSON.stringify(SITE))return;
   try{localStorage.setItem("eline_site",JSON.stringify(site))}catch(_){}
-  applySite(site);applyShop();applyTexts();renderHero();refresh();renderBag();
+  applySite(site);applyShop();applyTexts();renderHero();refresh();renderBag();if(PD)renderPdp();
+  else if(/^#bouquet=/.test(location.hash))openPdp(decodeURIComponent(location.hash.slice(9)),true);
 }).catch(()=>{});
+if(/^#bouquet=/.test(location.hash)){const k=decodeURIComponent(location.hash.slice(9));if(visibleSigs().some(x=>x.key===k))openPdp(k,true)}
 
 
 
@@ -1296,6 +1403,8 @@ document.getElementById("trackForm").addEventListener("submit",async e=>{
 (async function(){
   let list=(CFG.REVIEWS||[]).filter(r=>r&&r.text);
   try{const res=await api({action:"reviews"});if(res.ok)list=[...res.reviews,...list]}catch(e){}
+  REVS=list.filter(r=>r&&r.rating);
+  if(REVS.length){refresh();if(PD)renderPdp()}
   list=list.slice(0,8);
   if(!list.length)return;
   const track=document.getElementById("revs");
