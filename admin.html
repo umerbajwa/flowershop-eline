@@ -94,6 +94,12 @@ main{padding:34px 0 80px}
 .shop .msg{font-size:.85rem;min-height:1.2em}
 .pcard .chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}
 .pcard .chk input{width:auto}
+.more small{display:block;font-size:.78rem;color:var(--muted);margin-bottom:6px}
+.mstrip{display:flex;gap:6px;flex-wrap:wrap}
+.mth{position:relative;width:52px;height:52px;border-radius:10px;overflow:hidden;background:var(--cream);border:1px solid var(--line)}
+.mth img{width:100%;height:100%;object-fit:cover}
+.mth button{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:.65rem;cursor:pointer;line-height:1}
+.mth.madd{border:2px dashed var(--petal);color:var(--plum);font-size:1.4rem;cursor:pointer;display:grid;place-items:center}
 .addb{border:2px dashed var(--petal);background:var(--cream);color:var(--plum);font:500 1rem Outfit,system-ui,sans-serif;cursor:pointer;justify-content:center;align-items:center;min-height:200px}
 .addb:hover{border-color:var(--wine)}
 .payrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:10px;align-items:end;margin:0 0 10px}
@@ -417,6 +423,25 @@ function photoCard(slot,title,b){
   if(id){const rm=node("button","btn alt","Remove photo");rm.onclick=async()=>{if(!confirm("Remove this photo from the website?"))return;rm.disabled=true;
     try{const j=await api({action:"admin_site_photo",pin:PIN,slot,remove:true});readForm();SITE.photos=(j.site||{}).photos||{};renderShop()}catch(x){rm.disabled=false;msg.style.color="var(--wine)";msg.textContent="Couldn't remove: "+x.message}};row.appendChild(rm)}
   c.appendChild(row);
+  if(b&&id){
+    const ph2=SITE.photos||{},pre=slot+"#",more=Object.keys(ph2).filter(k=>k.startsWith(pre)).sort((x,y)=>+x.slice(pre.length)-+y.slice(pre.length));
+    const box=node("div","more");box.appendChild(node("small",null,more.length?"More photos of this bouquet":"Customers can swipe through more photos"));
+    const strip=node("div","mstrip");
+    more.forEach(k=>{const t=node("div","mth");const im=node("img");im.src=driveImg(ph2[k]);im.alt="";t.appendChild(im);
+      const x=node("button",null,"✕");x.type="button";x.title="Remove this photo";x.onclick=async()=>{if(!confirm("Remove this photo?"))return;x.disabled=true;
+        try{const j=await api({action:"admin_site_photo",pin:PIN,slot:k,remove:true});readForm();SITE.photos=(j.site||{}).photos||{};renderShop()}catch(e){x.disabled=false;msg.style.color="var(--wine)";msg.textContent="Couldn't remove: "+e.message}};
+      t.appendChild(x);strip.appendChild(t)});
+    if(more.length<6){const inp2=node("input");inp2.type="file";inp2.accept="image/*";inp2.multiple=true;inp2.hidden=true;
+      const add=node("button","mth madd","+");add.type="button";add.title="Add more photos";add.onclick=()=>inp2.click();
+      inp2.onchange=async()=>{const fs=[...inp2.files].slice(0,6-more.length);if(!fs.length)return;add.disabled=true;
+        const used=new Set(more.map(k=>+k.slice(pre.length)));let n=2,done=0;
+        try{for(const f of fs){while(used.has(n))n++;used.add(n);msg.style.color="";msg.textContent=`Uploading ${done+1} of ${fs.length}…`;
+          const j=await api({action:"admin_site_photo",pin:PIN,slot:pre+n,photo:await shrink(f)});SITE.photos=(j.site||{}).photos||{};done++}
+          readForm();renderShop()}
+        catch(e){add.disabled=false;msg.style.color="var(--wine)";msg.textContent="Couldn't upload: "+e.message;if(done){readForm();renderShop()}}};
+      strip.append(add,inp2)}
+    box.appendChild(strip);c.appendChild(box);
+  }
   if(b){
     c.dataset.key=b.key;if(b.extra)c.dataset.extra="1";
     field(c,"Bouquet name","name",b.name,b.def||"Bouquet name");
