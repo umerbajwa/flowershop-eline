@@ -198,7 +198,7 @@ section{padding:110px 0}
 .bag-list{flex:1;padding:8px 24px}
 .bag-empty{color:var(--muted);text-align:center;padding:50px 10px}
 .bi{display:grid;grid-template-columns:76px 1fr auto;gap:14px;padding:16px 0;border-bottom:1px solid rgba(61,15,34,.08)}
-.bi svg{width:76px;height:76px;background:var(--plum);border-radius:14px}
+.bi svg,.bi img{width:76px;height:76px;background:var(--plum);border-radius:14px;object-fit:cover}
 .bi b{font-family:Fraunces,serif;font-weight:400;font-size:1.1rem;color:var(--plum)}
 .bi small{display:block;color:var(--muted);font-size:.76rem;line-height:1.4;margin:2px 0 8px}
 .bi-ctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -626,7 +626,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
         <div><b>WhatsApp</b><span>Tap to chat with us</span></div><i>→</i></a>
       <a class="cc ig" href="https://ig.me/m/flowershop_eline">
         <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" width="34" height="34"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#fff"/></svg>
-        <div><b>Instagram DM</b><span>@flowershop_eline</span></div><i>→</i></a>
+        <div><b>Instagram DM</b><span id="igHandle">@flowershop_eline</span></div><i>→</i></a>
     </div>
   </div>
 </section>
@@ -719,8 +719,8 @@ function applySite(s){
   for(const k in ph){if(k==="hero")CFG.HERO_PHOTO=driveImg(ph[k]);else if(k.startsWith("sig:"))CFG.SIG_PHOTOS[k.slice(4)]=driveImg(ph[k])}
 }
 try{applySite(JSON.parse(localStorage.getItem("eline_site")||"{}"))}catch(_){}
-const WA_NO=(CFG.WHATSAPP||"923187097991").replace(/\D/g,"");
-const IG_DM="https://ig.me/m/"+(CFG.INSTAGRAM||"flowershop_eline");
+let WA_NO=(CFG.WHATSAPP||"923187097991").replace(/\D/g,"");
+let IG_DM="https://ig.me/m/"+(CFG.INSTAGRAM||"flowershop_eline");
 const STATUSES=["Received","Payment confirmed","Being made","Ready","Out for delivery","Delivered"];
 const rs=n=>"Rs "+Math.round(n).toLocaleString("en-PK");
 const slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,"-");
@@ -806,7 +806,15 @@ const SIGS=[
   {name:"Midnight Gold",desc:"Black & gold roses, chocolates",d:{shape:"Classic",size:"M",parts:[["rose-black",3],["rose-gold",1],["choc",1]],wrapStyle:"Classic cone",wrapColor:"Black",bow:"Gold",fins:{lights:true},butterflies:0,sash:"None"}},
   {name:"Peach Sunrise",desc:"Peach & champagne with a teddy",d:{shape:"Classic",size:"S",parts:[["rose-peach",2],["rose-champagne",1],["rose-baby-pink",1]],wrapStyle:"Classic cone",wrapColor:"Kraft",bow:"Ivory",fins:{teddy:true},butterflies:0,sash:"Birthday"}}
 ];
-function fromSig(sg){const d=JSON.parse(JSON.stringify(sg.d));d.slots=mix(SIZES[d.size],d.parts);delete d.parts;d.sashText="";d.note="";d.sig=sg.name;return d}
+function fromSig(sg){const d=JSON.parse(JSON.stringify(sg.d));d.slots=mix(SIZES[d.size],d.parts);delete d.parts;d.sashText="";d.note="";d.sig=sg.name;d.sigKey=sg.key||sg.name;if(sg.photoOnly){d.photoOnly=true;d.photo=(CFG.SIG_PHOTOS||{})[d.sigKey]||""}return d}
+/* Bouquets as the shop owner set them on the Staff page: renamed, hidden, or brand-new (photo-only) */
+function visibleSigs(){
+  const b=SITE.bouquets||{},out=[],ph=CFG.SIG_PHOTOS||{};
+  SIGS.forEach(s=>{const o=b[s.name]||{};if(o.hidden)return;out.push(Object.assign({},s,{key:s.name,name:o.name||s.name,desc:o.desc||s.desc}))});
+  (SITE.extra||[]).forEach(x=>{if(x&&x.key&&x.name&&ph[x.key]&&(SITE.sigPrices||{})[x.key]>0)out.push({key:x.key,name:x.name,desc:x.desc||"",photoOnly:true,d:SIGS[0].d})});
+  return out;
+}
+const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 /* ---------- drawing ---------- */
 function positions(n,shape){
@@ -871,8 +879,8 @@ function draw(svg,d,interactive){
 
 /* ---------- pricing & descriptions ---------- */
 function price(d){
-  const fixed=SITE.sigPrices&&SITE.sigPrices[d.sig];
-  if(fixed>0)return fixed;
+  const fixed=SITE.sigPrices&&SITE.sigPrices[d.sigKey||d.sig];
+  if(fixed>0&&(d.photoOnly||!/\(customised\)$/.test(d.sig||"")))return fixed;
   let t=(PRICES.shape[d.shape]||0)+(PRICES.wrapStyle[d.wrapStyle]||0);
   d.slots.forEach(k=>t+=ITEMS[k]?ITEMS[k].price():0);
   if(BOWC[d.bow])t+=PRICES.bow;
@@ -886,6 +894,7 @@ function flowerText(d){return Object.entries(counts(d)).sort((a,b)=>b[1]-a[1]).m
 function finText(d){const f=Object.keys(FINS).filter(k=>d.fins[k]).map(k=>FINS[k]);if(d.butterflies)f.push(d.butterflies+" butterflies");return f.join(", ")}
 function sashText(d){return SASH[d.sash]?(d.sash==="Your words"?`"${d.sashText||""}"`:d.sash):""}
 function describe(d){
+  if(d.photoOnly)return ["Ready-made bouquet, as in the photo"].concat(d.note?[`Card: "${d.note}"`]:[]);
   const L=[`${d.shape} · size ${d.size} (${d.slots.length} pieces)`,`Flowers: ${flowerText(d)}`,`Wrap: ${d.wrapStyle}, ${d.wrapColor} paper${BOWC[d.bow]?`, ${d.bow} bow`:""}`];
   const f=finText(d);if(f)L.push("Extras: "+f);
   const s=sashText(d);if(s)L.push("Sash: "+s);
@@ -906,7 +915,7 @@ const OCC=[
 ];
 OCC.forEach(([t,s,cols,bg,sig],i)=>{
   const a=document.createElement("a");a.href="#studio";a.className="reveal";
-  a.addEventListener("click",()=>{const sg=SIGS.find(x=>x.name===sig);if(sg)loadDesign(fromSig(sg),true)});
+  a.addEventListener("click",()=>{const sg=visibleSigs().find(x=>x.key===sig)||SIGS.find(x=>x.name===sig);if(sg)loadDesign(fromSig(sg),true)});
   const svg=el("svg",{viewBox:"0 0 300 400",preserveAspectRatio:"xMidYMid slice"},a);
   el("rect",{width:300,height:400,fill:bg},svg);
   [[90,110,120],[210,90,100],[160,190,130],[60,240,90],[250,210,95],[150,60,70]].forEach(([x,y,sz],j)=>use(svg,"rose",x,y,sz,cols[j%2],j*20));
@@ -971,14 +980,14 @@ function buildControls(){
   Object.keys(SASH).forEach(n=>btn(sa,n+(SASH[n]?` <i>+${rs(PRICES.sash)}</i>`:""),design.sash===n,()=>change(()=>design.sash=n)));
   $("sashText").hidden=design.sash!=="Your words";
   const sg=$("sigs");sg.innerHTML="";
-  SIGS.forEach(s=>{
+  visibleSigs().forEach(s=>{
     const d=fromSig(s),card=document.createElement("div");card.className="sigc"+(design.sig&&design.sig.startsWith(s.name)?" on":"");
-    const ph=(CFG.SIG_PHOTOS||{})[s.name];
+    const ph=(CFG.SIG_PHOTOS||{})[s.key];
     if(ph){const img=document.createElement("img");img.src=ph;img.alt=s.name+" ribbon bouquet";img.loading="lazy";card.appendChild(img)}
     else{const svg=el("svg",{viewBox:"0 0 400 400","aria-hidden":"true"},card);draw(svg,d,false)}
-    card.insertAdjacentHTML("beforeend",`<b>${s.name}</b><small>${s.desc}</small><div class="sigp">${rs(price(d))}</div>`);
+    card.insertAdjacentHTML("beforeend",`<b>${esc(s.name)}</b><small>${esc(s.desc)}</small><div class="sigp">${rs(price(d))}</div>`);
     const row=document.createElement("div");row.className="sigb";
-    btn(row,"Customise",false,()=>loadDesign(fromSig(s),false));
+    if(!s.photoOnly)btn(row,"Customise",false,()=>loadDesign(fromSig(s),false));
     btn(row,"+ Bag",false,()=>addToBag(fromSig(s)),"solid");
     card.appendChild(row);sg.appendChild(card);
   });
@@ -1018,7 +1027,7 @@ function renderBag(){
   if(!bag.length){list.innerHTML='<p class="bag-empty">Your bag is empty. Pick a signature bouquet or design your own 🌸</p>'}
   bag.forEach(it=>{
     const row=document.createElement("div");row.className="bi";
-    const svg=el("svg",{viewBox:"0 0 400 400","aria-hidden":"true"},row);draw(svg,it.design,false);
+    if(it.design.photoOnly){const im=document.createElement("img");im.src=it.design.photo;im.alt="";row.appendChild(im)}else{const svg=el("svg",{viewBox:"0 0 400 400","aria-hidden":"true"},row);draw(svg,it.design,false)}
     const mid=document.createElement("div");
     const h=document.createElement("b");h.textContent=nameOf(it.design);mid.appendChild(h);
     const sm=document.createElement("small");sm.textContent=describe(it.design).join(" · ");mid.appendChild(sm);
@@ -1028,7 +1037,7 @@ function renderBag(){
     const q=document.createElement("span");q.textContent=it.qty;st.appendChild(q);
     btn(st,"+",false,()=>{it.qty++;saveBag();renderBag()});
     ctl.appendChild(st);
-    btn(ctl,"Edit",false,()=>{bag=bag.filter(x=>x!==it);saveBag();renderBag();closeBag();loadDesign(it.design,true)},"lnk");
+    if(!it.design.photoOnly)btn(ctl,"Edit",false,()=>{bag=bag.filter(x=>x!==it);saveBag();renderBag();closeBag();loadDesign(it.design,true)},"lnk");
     btn(ctl,"Remove",false,()=>{bag=bag.filter(x=>x!==it);saveBag();renderBag()},"lnk");
     mid.appendChild(ctl);
     const pr=document.createElement("div");pr.className="bi-p";pr.textContent=rs(price(it.design)*it.qty);
@@ -1041,10 +1050,24 @@ $("toCheckout").onclick=()=>showView("checkout");
 $("backToBag").onclick=()=>showView("bag");
 
 // payment options
-const PAY=(CFG.PAYMENT&&CFG.PAYMENT.length)?CFG.PAYMENT:[{method:"Raast"},{method:"Easypaisa"},{method:"JazzCash"},{method:"Bank transfer"}];
-PAY.forEach((p,i)=>{const l=document.createElement("label");l.className="payopt";
-  const r=document.createElement("input");r.type="radio";r.name="pay";r.value=p.method;if(!i)r.checked=true;
-  const t=document.createElement("span");t.textContent=p.method;l.append(r,t);$("payOpts").appendChild(l)});
+let PAY=[];
+/* contact numbers & payment accounts (the owner can change these on the Staff page) */
+function applyShop(){
+  const sh=SITE.shop||{};
+  const wa=String(sh.whatsapp||CFG.WHATSAPP||"923187097991").replace(/\D/g,"").replace(/^00/,"").replace(/^0(\d{10})$/,"92$1"),ig=sh.instagram||CFG.INSTAGRAM||"flowershop_eline";
+  WA_NO=wa;IG_DM="https://ig.me/m/"+ig;
+  document.querySelectorAll('a[href*="wa.me/"]').forEach(a=>{a.href=a.href.replace(/wa\.me\/\d*/,"wa.me/"+wa)});
+  document.querySelectorAll('a[href*="ig.me/m/"]').forEach(a=>{a.href=a.href.replace(/ig\.me\/m\/[^?#]*/,"ig.me/m/"+ig)});
+  if($("igHandle"))$("igHandle").textContent="@"+ig;
+  const own=(sh.payment&&sh.payment.length)?sh.payment:(CFG.PAYMENT&&CFG.PAYMENT.length)?CFG.PAYMENT:null;
+  PAY=own||[{method:"Raast"},{method:"Easypaisa"},{method:"JazzCash"},{method:"Bank transfer"}];
+  const cur=(document.querySelector('input[name=pay]:checked')||{}).value;$("payOpts").innerHTML="";
+  PAY.forEach((p,i)=>{const l=document.createElement("label");l.className="payopt";
+    const r=document.createElement("input");r.type="radio";r.name="pay";r.value=p.method;r.checked=cur?p.method===cur:!i;
+    const t=document.createElement("span");t.textContent=p.method;l.append(r,t);$("payOpts").appendChild(l)});
+  if(!document.querySelector('input[name=pay]:checked')&&$("payOpts").querySelector("input"))$("payOpts").querySelector("input").checked=true;
+}
+applyShop();
 
 function orderMessage(no,c){
   const lines=[`Hi E-line! 🌸${no?" Order "+no:""}`,"I'd like to order:"];
@@ -1088,7 +1111,7 @@ api({action:"site"}).then(j=>{
   if(!j||!j.ok)return;const site=j.site||{};
   if(JSON.stringify(site)===JSON.stringify(SITE))return;
   try{localStorage.setItem("eline_site",JSON.stringify(site))}catch(_){}
-  applySite(site);renderHero();refresh();renderBag();
+  applySite(site);applyShop();renderHero();refresh();renderBag();
 }).catch(()=>{});
 
 
