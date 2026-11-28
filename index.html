@@ -180,6 +180,7 @@ section{padding:110px 0}
 .pv-tools button{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:var(--cream);font-size:1.1rem;cursor:pointer}
 .pv-tools button:disabled{opacity:.35;cursor:default}
 .pv-hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:.78rem;color:#e7c6cf;white-space:nowrap;background:rgba(0,0,0,.2);padding:6px 12px;border-radius:999px}
+.st-grid{scroll-margin-top:84px}
 #studioBouquet{touch-action:none;user-select:none;-webkit-user-select:none}
 #studioBouquet [data-i]{cursor:pointer}
 #studioBouquet [data-i]:hover{filter:brightness(1.18) drop-shadow(0 0 5px rgba(255,255,255,.8))}
@@ -987,7 +988,7 @@ function buildControls(){
     else{const svg=el("svg",{viewBox:"0 0 400 400","aria-hidden":"true"},card);draw(svg,d,false)}
     card.insertAdjacentHTML("beforeend",`<b>${esc(s.name)}</b><small>${esc(s.desc)}</small><div class="sigp">${rs(price(d))}</div>`);
     const row=document.createElement("div");row.className="sigb";
-    if(!s.photoOnly)btn(row,"Customise",false,()=>loadDesign(fromSig(s),false));
+    if(!s.photoOnly)btn(row,"Customise",false,()=>{loadDesign(fromSig(s),false);document.querySelector(".st-grid").scrollIntoView({behavior:"smooth",block:"start"})});
     btn(row,"+ Bag",false,()=>addToBag(fromSig(s)),"solid");
     card.appendChild(row);sg.appendChild(card);
   });
