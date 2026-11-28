@@ -449,6 +449,12 @@ section{padding:70px 0}
 .lb[hidden]{display:none}
 .lb img{max-width:100%;max-height:calc(100vh - 120px);object-fit:contain;border-radius:10px}
 .lb-cap{color:#fff;margin-top:12px;font-size:1rem;text-align:center}
+.lb-nav{position:absolute;top:50%;left:8px;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:1.8rem;line-height:1;cursor:pointer}
+.lb-nav.nx{left:auto;right:8px}
+.lb-nav:focus{outline:none}.lb-nav{-webkit-tap-highlight-color:transparent}
+.lb-nav[hidden]{display:none}
+#shop .sigc{position:relative}
+.phn{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);color:#fff;font-size:.74rem;padding:3px 9px;border-radius:999px;pointer-events:none}
 .lb-x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:1.2rem;cursor:pointer}
 </style>
 <script src="config.js"></script>
@@ -730,7 +736,9 @@ section{padding:70px 0}
 
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo">
   <button class="lb-x" id="lbX" type="button" aria-label="Close photo">✕</button>
+  <button class="lb-nav" id="lbPrev" type="button" aria-label="Previous photo" hidden>‹</button>
   <img id="lbImg" alt="">
+  <button class="lb-nav nx" id="lbNext" type="button" aria-label="Next photo" hidden>›</button>
   <p class="lb-cap" id="lbCap"></p>
 </div>
 
@@ -808,7 +816,9 @@ function applySite(s){
   }
   const ph=SITE.photos||{};
   CFG.SIG_PHOTOS=Object.assign({},BASE_SIG);CFG.HERO_PHOTO=BASE_HERO;
-  for(const k in ph){if(k==="hero")CFG.HERO_PHOTO=driveImg(ph[k]);else if(k.startsWith("sig:"))CFG.SIG_PHOTOS[k.slice(4)]=driveImg(ph[k])}
+  CFG.SIG_MORE={};
+  for(const k in ph){if(k==="hero")CFG.HERO_PHOTO=driveImg(ph[k]);else if(k.startsWith("sig:")){const m=k.slice(4).match(/^(.*)#(\d+)$/);if(m)(CFG.SIG_MORE[m[1]]=CFG.SIG_MORE[m[1]]||[]).push([+m[2],driveImg(ph[k])]);else CFG.SIG_PHOTOS[k.slice(4)]=driveImg(ph[k])}}
+  for(const b in CFG.SIG_MORE)CFG.SIG_MORE[b]=CFG.SIG_MORE[b].sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 }
 try{applySite(JSON.parse(localStorage.getItem("eline_site")||"{}"))}catch(_){}
 let WA_NO=(CFG.WHATSAPP||"923187097991").replace(/\D/g,"");
@@ -1074,7 +1084,7 @@ function buildControls(){
   visibleSigs().forEach(s=>{
     const d=fromSig(s),card=document.createElement("div");card.className="sigc"+(design.sig&&design.sig.startsWith(s.name)?" on":"");
     const ph=(CFG.SIG_PHOTOS||{})[s.key];
-    if(ph){const img=document.createElement("img");img.src=ph;img.alt=s.name+" ribbon bouquet";img.loading="lazy";card.appendChild(img)}
+    if(ph){const img=document.createElement("img");img.src=ph;img.alt=s.name+" ribbon bouquet";img.loading="lazy";img.dataset.key=s.key;card.appendChild(img);const more=((CFG.SIG_MORE||{})[s.key]||[]).length;if(more){card.classList.add("hasmore");card.insertAdjacentHTML("beforeend",`<span class="phn">1/${more+1}</span>`)}}
     else{const svg=el("svg",{viewBox:"0 0 400 400","aria-hidden":"true"},card);draw(svg,d,false)}
     card.insertAdjacentHTML("beforeend",`<b>${esc(s.name)}</b><small>${esc(s.desc)}</small><div class="sigp">${rs(price(d))}</div>`);
     const row=document.createElement("div");row.className="sigb";
@@ -1111,11 +1121,18 @@ function addToBag(d){
 }
 $("addBag").onclick=()=>addToBag(design);
 /* tap a bouquet photo to see it full screen */
-function openLb(src,cap){if(!src)return;$("lbImg").src=src;$("lbImg").alt=cap||"Bouquet photo";$("lbCap").textContent=cap||"";$("lb").hidden=false;document.body.style.overflow="hidden"}
+let LB=[],LBI=0,LBCAP="";
+function showLb(){$("lbImg").src=LB[LBI];$("lbImg").alt=LBCAP||"Bouquet photo";$("lbCap").textContent=(LBCAP||"")+(LB.length>1?`  ·  ${LBI+1} / ${LB.length}`:"");$("lbPrev").hidden=$("lbNext").hidden=LB.length<2}
+function openLb(src,cap,set){if(!src)return;LB=set&&set.length?set:[src];LBI=Math.max(0,LB.indexOf(src));LBCAP=cap||"";showLb();$("lb").hidden=false;document.body.style.overflow="hidden"}
+function stepLb(d){if(LB.length<2)return;LBI=(LBI+d+LB.length)%LB.length;showLb()}
 function closeLb(){$("lb").hidden=true;$("lbImg").removeAttribute("src");document.body.style.overflow=""}
-document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closest("#sigs .sigc img,#galMain,.xs-in img,.hero-photo");if(!im)return;const c=im.closest(".sigc");openLb(im.currentSrc||im.src,c&&c.querySelector("b")?c.querySelector("b").textContent:"")});
-$("lb").addEventListener("click",closeLb);
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("lb").hidden)closeLb()});
+document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closest("#sigs .sigc img,#galMain,.xs-in img,.hero-photo");if(!im)return;const c=im.closest(".sigc");const k=im.dataset.key,set=k?[(CFG.SIG_PHOTOS||{})[k]].concat((CFG.SIG_MORE||{})[k]||[]).filter(Boolean):null;openLb(set?set[0]:(im.currentSrc||im.src),c&&c.querySelector("b")?c.querySelector("b").textContent:"",set)});
+$("lb").addEventListener("click",e=>{if(e.target.closest("#lbPrev,#lbNext"))return;closeLb()});
+$("lbPrev").onclick=()=>stepLb(-1);$("lbNext").onclick=()=>stepLb(1);
+let lbX0=null;$("lb").addEventListener("touchstart",e=>{lbX0=e.touches[0].clientX},{passive:true});
+$("lb").addEventListener("touchend",e=>{if(lbX0==null)return;const dx=e.changedTouches[0].clientX-lbX0;lbX0=null;if(Math.abs(dx)>45){stepLb(dx<0?1:-1);$("lb").dataset.swiped="1";setTimeout(()=>delete $("lb").dataset.swiped,350)}});
+$("lb").addEventListener("click",e=>{if($("lb").dataset.swiped)e.stopImmediatePropagation()},true);
+document.addEventListener("keydown",e=>{if($("lb").hidden)return;if(e.key==="Escape")closeLb();if(e.key==="ArrowLeft")stepLb(-1);if(e.key==="ArrowRight")stepLb(1)});
 const _ab2=document.getElementById("addBag2");if(_ab2)_ab2.onclick=()=>addToBag(design);
 function openBag(view){$("bagWrap").hidden=false;document.body.style.overflow="hidden";showView(view||"bag");requestAnimationFrame(()=>$("bagWrap").classList.add("open"))}
 function closeBag(){$("bagWrap").classList.remove("open");document.body.style.overflow="";setTimeout(()=>$("bagWrap").hidden=true,250)}
